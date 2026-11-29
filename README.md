@@ -23,6 +23,7 @@ To read or build real data, configure the data root and provider credentials. St
 
 ## Documentation
 
+- [Historical link resolution](docs/migration/legacy-materials/README.md)
 - [Documentation home](docs/index.md): project overview and key entry points
 - [Operations overview](docs/operations.en.md): data commands and routine workflows
 - [Data contracts](docs/contracts.en.md): published asset formats and conventions
