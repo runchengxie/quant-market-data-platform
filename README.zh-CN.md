@@ -25,6 +25,7 @@ uv run --locked marketdata --help
 
 ## 接下来读什么
 
+- [历史链接复核](docs/migration/legacy-materials/README.md)
 - [文档首页](docs/index.zh-CN.md)：快速了解项目和主要入口
 - [操作总览](docs/operations.md)：查找数据命令与日常操作
 - [数据契约](docs/contracts.md)：了解已发布数据的格式和约定
