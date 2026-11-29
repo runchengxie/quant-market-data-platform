@@ -17,7 +17,7 @@ The local-only source commit `0ee6cb70ba022646beb650de995d7fa371a0502f` is recor
 
 ## Target inventory
 
-Paths in the first column are relative to the listed legacy family root. For HK reading copies, they retain the original link spelling. Counts cover the audit baseline, including links repaired since then.
+Original targets are relative to the listed legacy family root. For HK reading copies, they retain the original link spelling. Counts cover the audit baseline, including links repaired since then.
 
 | Family | Original target | Occurrences | Historical destination | Evidence |
 | --- | --- | ---: | --- | --- |
