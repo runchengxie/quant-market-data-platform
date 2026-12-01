@@ -36,3 +36,5 @@ This repository owns market-data production and publication. Shared backtesting 
 Current data scope, provider capabilities, quality rules, CLI options, and operations are documented under `docs/`.
 
 Local development checks include `ty check` and other quality gates. See [testing](docs/operations/testing.en.md) for the complete command list.
+
+[Read-only fundamentals audit API](docs/fundamentals-audit.md)

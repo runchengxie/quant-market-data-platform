@@ -38,3 +38,5 @@ uv run --locked marketdata --help
 当前数据范围、各数据源能力、质量规则、命令参数和运维流程都收录在 `docs/` 中。
 
 本地开发质量检查包含 `ty check` 等门禁，完整命令见[测试说明](docs/operations/testing.md)。
+
+[基本面只读审计接口](docs/fundamentals-audit.zh-CN.md)
