@@ -5,7 +5,7 @@
 > status: active
 > owner: quant-market-data-platform
 > audience: human and agent
-> last_verified: 2026-09-06
+> last_verified: 2026-12-02
 > source_of_truth: yes
 > superseded_by: n/a
 
@@ -19,18 +19,24 @@ quant-market-data-platform
              |
              | published asset、manifest、receipt、schema
              v
+quant-backtest-engine
+金融执行与核算、金融会话、撮合和重放
+             |
+             | Core/SDK 公开 API 和版本化引擎协议
+             v
 quant-platform
-通用回测、组合、风险、成本、容量和执行模拟
+组合构建、优化、统计风险和研究机制
              |
              | 公开 API 和版本化研究产物
              v
+quant-backtest-runtime：任务准入、worker 监督与恢复
 quant-research
 策略、特征、机器学习、实验和研究证据
              |
              | versioned artifact
              v
-quant-market-data-platform
-报告、看板、消息交付和运营入口
+quant-intel-platform / quant-intel-pages
+报告产物 / 静态展示
 ```
 
 `research-workspace` 进入 sunset 过渡期，继续维护历史工作区、版本组合、跨仓库检查和迁移导航。它不再作为新的业务实现位置。
@@ -48,7 +54,8 @@ quant-market-data-platform
 
 ## quant-platform 的职责
 
-- 通用回测、组合构造、风险、成本、容量和执行模拟。
+- 组合构造、优化、统计风险和研究机制。
+- 通过 Engine 公开接口使用金融执行与核算。旧执行导入是兼容适配。
 - 与策略无关的研究接口、artifact envelope 和公共 contracts。
 - 消费 `quant-market-data-platform` 发布的数据资产。
 
@@ -79,3 +86,9 @@ quant-market-data-platform
 ## 迁移期规则
 
 旧 `research-workspace` submodule 仍可用于历史复现和兼容迁移。新能力进入对应的目标仓库。迁移 adapter 需要保留直接测试、owner 和删除条件。
+
+## 当前执行与运行时归属
+
+`quant-backtest-engine` 负责可复用金融执行与核算、金融会话、交易规划和确定性撮合/重放。`quant-backtest-runtime` 负责任务准入、worker 监督与恢复，不重复维护金融账本。`quant-platform` 负责组合构建、优化、统计风险和研究机制。旧执行导入是 Engine 的兼容适配。历史迁移图不覆盖上述当前归属。
+
+保留基本面资产的只读审计使用 [`quant_market_data_platform.fundamentals_audit`](../fundamentals-audit.zh-CN.md)。provider 拆分模块和下划线函数属于内部实现。研究计算和准入判断仍由下游维护。

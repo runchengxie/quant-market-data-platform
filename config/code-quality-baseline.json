@@ -6,8 +6,8 @@
     "tests"
   ],
   "metrics": {
-    "python_files": 644,
-    "python_lines": 150474,
+    "python_files": 646,
+    "python_lines": 150732,
     "long_lines_over_100": 16,
     "functions_over_100": 37,
     "functions_over_250": 0,
@@ -18,11 +18,16 @@
     "tests_over_1000": 6
   },
   "change_record": {
-    "source_revision": "5c4413ca1aae584f844b13e326c9fe8915cf77b6",
-    "reason": "Add exactly one test file and 164 net physical Python lines for consumed ST history/receipt fingerprints, import-time loader/builder source identities, and replacement, in-place mutation, absent/empty receipt and unknown producer regressions. Structural, complexity, typing, exclusions, coverage and security limits are unchanged.",
-    "exit_condition": "Remove this exact one-file/164-line allowance when equivalent immutable build-time ST binding and mutation/unknown regressions are consolidated or retired. Preserve all previous retirement conditions."
+    "source_revision": "e49156e11fdf9c3c2defdafc1d5f7dff869fde16",
+    "reason": "Add exactly two files and 258 physical Python lines for the owner-maintained read-only public fundamentals audit facade and synthetic revision, observation, integrity and mutation regressions. Existing complexity, structural, typing, exclusions and security budgets remain unchanged.",
+    "exit_condition": "Remove this exact two-file/258-line allowance when the facade and equivalent public audit contract regressions are consolidated or retired; preserve previous retirement conditions."
   },
   "previous_change_records": [
+    {
+      "source_revision": "5c4413ca1aae584f844b13e326c9fe8915cf77b6",
+      "reason": "Add exactly one test file and 164 net physical Python lines for consumed ST history/receipt fingerprints, import-time loader/builder source identities, and replacement, in-place mutation, absent/empty receipt and unknown producer regressions. Structural, complexity, typing, exclusions, coverage and security limits are unchanged.",
+      "exit_condition": "Remove this exact one-file/164-line allowance when equivalent immutable build-time ST binding and mutation/unknown regressions are consolidated or retired. Preserve all previous retirement conditions."
+    },
     {
       "source_revision": "ffb0aaab8dfe3ed9ea155aa49c19aac160946719",
       "reason": "Add exactly two Python files and 479 net physical Python lines for read-only board-flow target-day health, explicit calendar/aware clock/deadline inputs, scoped minute readiness and no-initialization/coverage regressions. Structural, complexity, type, coverage, exclusions and security limits are unchanged.",
