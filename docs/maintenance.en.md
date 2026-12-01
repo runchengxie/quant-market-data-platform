@@ -147,3 +147,12 @@ Complexity, long-function, long-line, oversized-file and exclusion budgets remai
 allowance when the recovery logic is consolidated or retired, retaining repeated-run, calendar,
 stale-data, invalid-partition and existing-partition safety tests. Validate the shared size ratchet,
 all owner local gates and public CI together.
+
+The daily-clean ST build provenance extension adds one small regression module
+and 164 net Python lines. The shared baseline records only this file/line
+allowance; structural, complexity, type, coverage, exclusions and security
+limits are unchanged. Remove it when equivalent build-time fingerprints and
+mutation/unknown-source coverage are consolidated or retired. Loader and builder
+source-file fingerprints do not independently prove historical execution or
+announcement-time causal availability; existing receipts and old manifests are
+not upgraded.

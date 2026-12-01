@@ -151,6 +151,30 @@ Reconstructed ST history records effective dates separately from information ava
 
 The public `load_a_share_research_daily` and `load_daily_watch20_daily` views expose `is_st` and `st_available_from` from each dated daily row. Both require a completed `tushare.a_share.daily_clean.v2` manifest with the `daily_clean.st_available_from.v1` contract and reject older assets. The generic A-share view also exposes `is_suspended` and `list_date`. Consumers must use the dated ST fields for historical decisions and must not substitute current instrument metadata.
 
+### Daily-clean build-time ST provenance
+
+New daily-clean builds record `inputs.st_history_provenance` with schema
+`daily_clean.st_history_provenance.v1`. The loader hashes the receipt bytes it
+parses, and verifies and reads ST history through the same open file. It checks
+that file's hash again after reading. The manifest retains the consumed history
+and receipt SHA-256, receipt schema and date range, declared `pit_class`,
+`revision_safe`, and optional `producer_code`. It does not reopen a mutable
+source path to infer build lineage after processing.
+
+`loader_code_sha256` identifies the daily-clean loader module's source snapshot
+at import; `build.code_sha256` identifies the builder module's source snapshot
+at import. These are code-content identities, separate from an engineering Git
+revision. `producer_code` is copied only from the consumed source receipt; a
+legacy receipt without it retains null. Current producer code must not be used
+to certify an older reconstruction. Missing history retains null provenance
+and unknown ST status; missing or invalid required receipts still fail the
+build. Receipt-declared revision safety is preserved, not upgraded by hashing.
+
+This additive metadata does not change existing manifest eligibility, establish
+historical ingestion or announcement timestamps, or update old manifests.
+Consumers that require an immutable build binding must explicitly require this
+new provenance field; a source path alone does not establish that binding.
+
 `audit-a-share-st-event-timing` reads receipt-backed ST events and reconstructed ST history, auditing rows where `ann_date=trade_date`. It emits `st_event_timing_audit.parquet` and a hash receipt. Status values include `prior_dated_st_event`, `same_day_time_unknown`, `later_event_date_conflict`, and `no_active_prior_event`. Conflict candidates are limited to the same symbol and ST events effective within the following 10 calendar days and require manual review. The audit compares dates only, does not modify published `is_st`, and does not treat the `st` event endpoint as a complete daily state history.
 
 Raw reference downloads from `download-a-share-reference` create a same-directory `*.receipt.json` with query range, row count, quality status, and file SHA-256. This proves download-file integrity, not intraday announcement availability. Publication must revalidate the source hash.

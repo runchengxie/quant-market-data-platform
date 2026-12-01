@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import gc
-import json
+import hashlib
 import shutil
 from pathlib import Path
 from typing import Any, cast
@@ -52,6 +52,8 @@ from quant_market_data_platform.standardize.tushare.a_share_daily_part01 import 
     _update_first_trade_dates,
     _write_daily_clean_staging_batch,
 )
+
+_DAILY_CLEAN_CODE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
 def _compact_daily_clean_staging(
@@ -197,16 +199,7 @@ def _build_daily_clean_manifest(request: _DailyCleanManifestRequest) -> dict[str
     memory_policy = request.memory_policy
     rows = stats.rows
     symbols = stats.symbol_count
-    st_receipt_schema = None
-    if inputs.st_history_file is not None:
-        st_path = Path(inputs.st_history_file).expanduser().resolve()
-        receipt_path = st_path.with_name("st_history_reconstructed.receipt.json")
-        if not receipt_path.is_file():
-            receipt_path = st_path.with_suffix(".receipt.json")
-        if receipt_path.is_file():
-            st_receipt_schema = json.loads(receipt_path.read_text(encoding="utf-8")).get(
-                "schema_version"
-            )
+    st_provenance = request.st_history_provenance
     return {
         "schema_version": "tushare.a_share.daily_clean.v2",
         "dataset": "daily_clean",
@@ -227,9 +220,13 @@ def _build_daily_clean_manifest(request: _DailyCleanManifestRequest) -> dict[str
             "suspend_dir": _resolved_optional_path(inputs.suspend_dir),
             "instruments_file": _resolved_optional_path(inputs.instruments_file),
             "st_history_file": _resolved_optional_path(inputs.st_history_file),
-            "st_history_receipt_schema": st_receipt_schema,
+            "st_history_receipt_schema": (
+                st_provenance["receipt_schema_version"] if st_provenance else None
+            ),
+            "st_history_provenance": st_provenance,
         },
         "build": {
+            "code_sha256": _DAILY_CLEAN_CODE_SHA256,
             "mode": "streaming_trade_date_to_symbol",
             "batch_trade_dates": request.batch_trade_dates,
             "staging_batches": runtime.batches_written,
@@ -372,7 +369,7 @@ def build_a_share_daily_clean(  # noqa: PLR0913
     first_trade_dates: dict[str, str] = {}
 
     trade_dates = sorted(daily_parts)
-    st_history_by_date = _load_st_history(inputs.st_history_file, trade_dates)
+    st_history_by_date, st_provenance = _load_st_history(inputs.st_history_file, trade_dates)
     batch_frames: list[pd.DataFrame] = []
     try:
         for trade_date in trade_dates:
@@ -458,6 +455,7 @@ def build_a_share_daily_clean(  # noqa: PLR0913
             runtime=runtime,
             batch_trade_dates=batch_size,
             memory_policy=memory_policy,
+            st_history_provenance=st_provenance,
         )
     )
     write_manifest(output_dir / "manifest.yml", manifest)
