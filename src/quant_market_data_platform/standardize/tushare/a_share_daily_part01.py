@@ -20,6 +20,7 @@ from quant_market_data_platform.standardize.schema.a_share_daily import (
 )
 
 DEFAULT_DAILY_CLEAN_BATCH_TRADE_DATES = 120
+_ST_LOADER_CODE_SHA256 = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -82,6 +83,7 @@ class _DailyCleanManifestRequest:
     runtime: _DailyCleanBuildRuntime
     batch_trade_dates: int
     memory_policy: MemoryPolicy
+    st_history_provenance: dict[str, Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -245,23 +247,20 @@ def _derive_st_available_from(daily: pd.DataFrame, st_history: pd.DataFrame | No
 
 def _load_st_history(
     st_history_file: str | Path | None, trade_dates: list[str]
-) -> dict[str, pd.DataFrame] | None:
+) -> tuple[dict[str, pd.DataFrame] | None, dict[str, Any] | None]:
     if st_history_file is None:
-        return None
+        return None, None
     path = Path(st_history_file).expanduser().resolve()
     receipt_path = path.with_name("st_history_reconstructed.receipt.json")
     if not receipt_path.is_file():
         receipt_path = path.with_suffix(".receipt.json")
-    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    receipt_bytes = receipt_path.read_bytes()
+    receipt = json.loads(receipt_bytes)
     if (
         receipt.get("quality_status") != "complete"
         or receipt.get("source_quality_status", "complete") != "complete"
     ):
         raise ValueError("ST history must have a complete validation receipt")
-    with path.open("rb") as source:
-        actual_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
-    if receipt.get("history_sha256", receipt.get("sha256")) != actual_sha256:
-        raise ValueError("ST history does not match its validation receipt")
     if trade_dates and (
         trade_dates[0] < receipt.get("start_date", "99999999")
         or trade_dates[-1] > receipt.get("end_date", "00000000")
@@ -272,7 +271,15 @@ def _load_st_history(
 
     if has_st_availability_contract(receipt):
         columns.append("available_from")
-    history = pd.read_parquet(path, columns=columns)
+    with path.open("rb") as source:
+        actual_sha256 = hashlib.file_digest(source, "sha256").hexdigest()
+        if receipt.get("history_sha256", receipt.get("sha256")) != actual_sha256:
+            raise ValueError("ST history does not match its validation receipt")
+        source.seek(0)
+        history = pd.read_parquet(source, columns=columns)
+        source.seek(0)
+        if hashlib.file_digest(source, "sha256").hexdigest() != actual_sha256:
+            raise ValueError("ST history changed while being read")
     if "available_from" not in history:
         history["available_from"] = pd.NA
     history["ts_code"] = history["ts_code"].map(normalize_ts_code)
@@ -282,7 +289,20 @@ def _load_st_history(
     )
     if history.duplicated(["ts_code", "trade_date"]).any():
         raise ValueError("ST history has duplicate symbol/date rows")
-    return {str(date): group for date, group in history.groupby("trade_date", sort=False)}
+    provenance = {
+        "schema_version": "daily_clean.st_history_provenance.v1",
+        "history_sha256": actual_sha256,
+        "receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
+        "receipt_schema_version": receipt.get("schema_version"),
+        "start_date": receipt.get("start_date"),
+        "end_date": receipt.get("end_date"),
+        "pit_class": receipt.get("pit_class"),
+        "revision_safe": receipt.get("revision_safe"),
+        "producer_code": receipt.get("producer_code"),
+        "loader_code_sha256": _ST_LOADER_CODE_SHA256,
+    }
+    by_date = {str(date): group for date, group in history.groupby("trade_date", sort=False)}
+    return by_date, provenance
 
 
 def _board_from_symbol(symbol: str) -> str:

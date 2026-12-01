@@ -207,6 +207,23 @@ marketdata contract inspect \
 `daily_clean.st_available_from.v1` 契约，旧版资产会被拒绝。历史决策必须使用对应日期的
 ST 字段，不能用当前 instruments 元数据替代。
 
+### daily-clean 构建时 ST 血缘
+
+新构建在 `inputs.st_history_provenance` 中记录
+`daily_clean.st_history_provenance.v1`。加载器对实际解析的回执字节计算哈希，
+使用同一打开文件验证并读取 ST 历史，读取后再次核验文件哈希。清单保留实际消费的
+history/receipt SHA-256、回执 schema 和日期范围、声明的 `pit_class`、
+`revision_safe` 及可选 `producer_code`。处理结束后不重新打开可变来源路径推断血缘。
+
+`loader_code_sha256` 和 `build.code_sha256` 分别绑定加载器和构建器模块导入时的源码快照，
+属于代码内容身份，与工程 Git revision 分开。`producer_code` 只来自已消费的来源回执。
+旧回执没有该身份时保持空值，不能用当前 producer 代码认证旧重建。未提供 history 时，
+血缘为空且 ST 状态未知。必需回执缺失或无效仍使构建失败。哈希绑定不提升来源声明的
+revision safety。
+
+该追加元数据不改变既有清单资格，不证明历史抓取或公告时刻，也不追写旧清单。
+需要不可变构建绑定的消费者必须显式要求新字段，来源路径本身不构成绑定证据。
+
 `audit-a-share-st-event-timing` 读取带下载回执的 `st` 事件源及重建 ST 历史，审计 `ann_date=trade_date` 的行。输出 `st_event_timing_audit.parquet` 和哈希回执。状态为 `prior_dated_st_event`、`same_day_time_unknown`、`later_event_date_conflict` 或 `no_active_prior_event`。冲突候选仅限同一股票、之后 10 个自然日内生效的 ST 事件，仍需人工核对。该审计只比较日期，不修改已发布的 `is_st`，也不将 `st` 事件视为完整的每日 ST 状态。
 
 `download-a-share-reference` 下载的原始参考数据会在同目录写入同名 `*.receipt.json`。回执包含查询区间、行数、质量状态和文件 SHA-256。原始回执只证明下载文件完整，不证明公告日内的可用时刻。发布流程仍需重新校验来源哈希。
