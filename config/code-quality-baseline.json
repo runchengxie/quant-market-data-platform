@@ -6,8 +6,8 @@
     "tests"
   ],
   "metrics": {
-    "python_files": 646,
-    "python_lines": 150732,
+    "python_files": 653,
+    "python_lines": 151958,
     "long_lines_over_100": 16,
     "functions_over_100": 37,
     "functions_over_250": 0,
@@ -18,11 +18,16 @@
     "tests_over_1000": 6
   },
   "change_record": {
-    "source_revision": "e49156e11fdf9c3c2defdafc1d5f7dff869fde16",
-    "reason": "Add exactly two files and 258 physical Python lines for the owner-maintained read-only public fundamentals audit facade and synthetic revision, observation, integrity and mutation regressions. Existing complexity, structural, typing, exclusions and security budgets remain unchanged.",
-    "exit_condition": "Remove this exact two-file/258-line allowance when the facade and equivalent public audit contract regressions are consolidated or retired; preserve previous retirement conditions."
+    "source_revision": "7b0e6e5bcffabd29470cf5b3bcc716bb3076d7a0",
+    "reason": "Add exactly seven Python files and 1226 net physical Python lines (646 to 653 files; 150732 to 151958 lines) for independently scoped universe admission, bounded sparse partition/calendar coverage, fixed read-only CLI entry points and synthetic regression tests. Includes pre-read 100000-row calendar guards and exact Parquet column projection. Separate modules keep every added function at or below 100 lines. Structural, complexity, argument-count, exclusions, typing, coverage and security budgets are unchanged.",
+    "exit_condition": "Tighten this exact seven-file/1226-line allowance when these admission capabilities or equivalent regressions are consolidated or retired. It grants no reserve or unconditional growth for other features; preserve all previous retirement conditions."
   },
   "previous_change_records": [
+    {
+      "source_revision": "e49156e11fdf9c3c2defdafc1d5f7dff869fde16",
+      "reason": "Add exactly two files and 258 physical Python lines for the owner-maintained read-only public fundamentals audit facade and synthetic revision, observation, integrity and mutation regressions. Existing complexity, structural, typing, exclusions and security budgets remain unchanged.",
+      "exit_condition": "Remove this exact two-file/258-line allowance when the facade and equivalent public audit contract regressions are consolidated or retired; preserve previous retirement conditions."
+    },
     {
       "source_revision": "5c4413ca1aae584f844b13e326c9fe8915cf77b6",
       "reason": "Add exactly one test file and 164 net physical Python lines for consumed ST history/receipt fingerprints, import-time loader/builder source identities, and replacement, in-place mutation, absent/empty receipt and unknown producer regressions. Structural, complexity, typing, exclusions, coverage and security limits are unchanged.",

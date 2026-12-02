@@ -20,6 +20,7 @@ def build_tushare_a_share_universe_from_args(args: argparse.Namespace) -> dict[s
         AShareUniverseBuildOptions(
             artifacts_root=args.artifacts_root,
             daily_clean_dir=args.daily_clean_dir,
+            instruments_file=getattr(args, "instruments_file", None),
             start_date=args.start_date,
             end_date=args.end_date,
             rebalance_frequency=args.rebalance_frequency,

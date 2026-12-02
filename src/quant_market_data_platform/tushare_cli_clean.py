@@ -64,12 +64,18 @@ def add_tushare_clean_parsers(subparsers: argparse._SubParsersAction) -> None:
 
 
 def add_tushare_universe_parsers(subparsers: argparse._SubParsersAction) -> None:
+    from .cli_research_admission import add_universe_admission_parser
+
+    add_universe_admission_parser(subparsers)
     universe = subparsers.add_parser(
         "build-a-share-universe",
-        help="Build a PIT A 股 full-market universe from a local TuShare daily_clean asset.",
+        help="Build a liquidity-filtered A-share universe; PIT needs separate evidence.",
     )
     universe.add_argument("--artifacts-root")
     universe.add_argument("--daily-clean-dir")
+    universe.add_argument(
+        "--instruments-file", help="Opt in to snapshot conflict filtering; unresolved rows remain."
+    )
     universe.add_argument("--start-date", required=True)
     universe.add_argument("--end-date", required=True)
     universe.add_argument("--rebalance-frequency", default="M")

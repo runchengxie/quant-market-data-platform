@@ -378,3 +378,7 @@ The [L2 pilot v2](operations/l2-storage-pilot.md) retains every provider field a
 ## Board-flow archive
 
 The [board-flow Parquet v1 contract](contracts/board-flow-archive.md) defines lossless six-table snapshots, immutable file identities, typed values, distinct snapshot/minute meanings and new-target restoration. Replay consumers read this artifact rather than the live SQLite or provider implementation.
+
+## Scoped research admission
+
+[Research data admission](operations/research-data-admission.md) documents the local-only universe and sparse-asset receipt commands. Structural validation and stored extent do not establish historical PIT or expected-session completeness. Consumers must retain unresolved qualifications and verify exact input identity and full requested scope.

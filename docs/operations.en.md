@@ -376,3 +376,7 @@ The pilot v2 preserves directory identifiers separately from record IDs. An expl
 ## Board-flow store archive
 
 `marketdata board-flow archive-export`, `archive-verify` and `archive-restore` export a read-only SQLite snapshot, validate the v1 artifact and recover into a new database. See the [board-flow guide](operations/board-flow.en.md#board-flow-store-archive) for exact arguments and publication/retention boundaries.
+
+## Scoped research admission
+
+[Research data admission](operations/research-data-admission.md) documents the local-only universe and sparse-asset receipt commands. Structural validation and stored extent do not establish historical PIT or expected-session completeness. Consumers must retain unresolved qualifications and verify exact input identity and full requested scope.
