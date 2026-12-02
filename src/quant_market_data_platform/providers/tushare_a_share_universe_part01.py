@@ -36,6 +36,7 @@ class AShareUniverseBuildOptions:
     min_symbols: int = 1
     min_rebalance_dates: int = 1
     force: bool = False
+    instruments_file: str | Path | None = None
 
 
 @dataclass(frozen=True)
@@ -291,19 +292,29 @@ def build_a_share_universe_frame(
         raise ValueError("No eligible symbols found after applying lookback and liquidity filters.")
 
     universe = pd.concat(rows, ignore_index=True)
+    admission = None
+    if options.instruments_file is not None:
+        from quant_market_data_platform.universe_admission import filter_snapshot_conflicts
+
+        universe, admission = filter_snapshot_conflicts(universe, options.instruments_file)
+        if universe.empty:
+            raise ValueError("No eligible symbols remain after snapshot conflict filtering")
     universe = _filter_universe_by_top_quantile(universe, options.top_quantile)
     universe = universe.sort_values(
         ["trade_date", "liq_metric", "symbol"],
         ascending=[True, False, True],
     ).reset_index(drop=True)
 
-    return universe, _universe_build_summary(
+    summary = _universe_build_summary(
         universe,
         loaded_symbols=loaded_symbols,
         symbols_selected=symbols_selected,
         trade_dates=trade_dates,
         rebalance_dates=rebalance_dates,
     )
+    if admission is not None:
+        summary["snapshot_admission"] = admission
+    return universe, summary
 
 
 def _assert_output_paths_available(paths: list[Path], *, force: bool) -> None:
@@ -446,6 +457,7 @@ def _build_a_share_universe(options: AShareUniverseBuildOptions) -> dict[str, An
     latest = latest.sort_values(["liq_metric", "symbol"], ascending=[False, True])
     latest_symbols = latest["symbol"].drop_duplicates().tolist()
     settings = {
+        "instruments_file": str(options.instruments_file) if options.instruments_file else None,
         "daily_clean_dir": str(daily_clean),
         "start_date": _validate_date(options.start_date, label="start-date"),
         "end_date": _validate_date(options.end_date, label="end-date"),

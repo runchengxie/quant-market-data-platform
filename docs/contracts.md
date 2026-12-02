@@ -708,3 +708,7 @@ v2 零量正额记录使用 `anomaly_kind=zero_volume_nonzero_amount_rows`、`sc
 ## 板块资金流归档
 
 [板块资金流 Parquet v1 契约](contracts/board-flow-archive.zh-CN.md)定义六表无损快照、不可变文件身份、数值类型、快照与分钟曲线的不同含义及新目标恢复。回放只读消费该产物，不依赖在线 SQLite 或供应商实现。
+
+## 明确范围的研究准入
+
+[研究数据准入](operations/research-data-admission.zh-CN.md) 说明只读本地输入的股票池和稀疏资产凭证命令。结构校验及已存首尾范围不能证明历史 PIT 或应有交易日完整性。消费者必须保留未决资格，核对输入身份和完整请求范围。

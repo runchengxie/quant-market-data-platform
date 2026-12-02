@@ -94,6 +94,9 @@ def add_contract_parser(subparsers: argparse._SubParsersAction) -> None:
     )
     inspect.add_argument("--out")
     inspect.add_argument("--format", choices=("text", "json"), default="text")
+    from .cli_research_admission import add_asset_admission_parser
+
+    add_asset_admission_parser(contract_subparsers)
     from .agent_access import handle_assess
 
     assess = contract_subparsers.add_parser(

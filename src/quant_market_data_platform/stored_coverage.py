@@ -12,11 +12,11 @@ from pathlib import Path
 from typing import Any
 
 
-def _partition_records(data_dir: Path) -> list[list[Any]]:
+def _partition_records(data_dir: Path, max_files: int | None = None) -> list[list[Any]]:
     if data_dir.resolve() != data_dir.absolute():
         raise ValueError("symlink in stored partition inventory")
     records: list[list[Any]] = []
-    for path in sorted(data_dir.rglob("*")):
+    for path in data_dir.rglob("*"):
         if path.is_symlink():
             raise ValueError("symlink in stored partition inventory")
         if path.suffix != ".parquet":
@@ -29,13 +29,17 @@ def _partition_records(data_dir: Path) -> list[list[Any]]:
             raise ValueError("invalid stored partition date")
         stat = path.stat()
         records.append([relative.as_posix(), stat.st_size, stat.st_mtime_ns])
-    return records
+        if max_files is not None and len(records) > max_files:
+            raise ValueError("Stored partition inventory exceeds explicit file budget")
+    return sorted(records, key=lambda record: record[0])
 
 
-def trade_date_inventory(data_dir: Path) -> dict[str, Any]:
+def trade_date_inventory(data_dir: Path, *, max_files: int | None = None) -> dict[str, Any]:
+    if max_files is not None and max_files < 1:
+        raise ValueError("Stored inventory file budget must be positive")
     try:
-        records = _partition_records(data_dir)
-        current = _partition_records(data_dir)
+        records = _partition_records(data_dir, max_files)
+        current = _partition_records(data_dir, max_files)
     except OSError as exc:
         raise ValueError("stored partition inventory changed or became unreadable") from exc
     if records != current:

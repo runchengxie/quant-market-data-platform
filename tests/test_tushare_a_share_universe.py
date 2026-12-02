@@ -169,3 +169,33 @@ def test_a_share_universe_commands_are_exposed():
     assert build.tushare_command == "build-a-share-universe"
     assert validate.tushare_command == "validate-a-share-universe"
     assert validate.out == "report.json"
+
+
+def test_opt_in_snapshot_filter_removes_conflicts_and_preserves_unresolved(tmp_path):
+    pd = pytest.importorskip("pandas")
+    asset = tmp_path / "daily_clean"
+    for symbol in ("000001.SZ", "000002.SZ", "920001.BJ"):
+        _write_daily_clean_symbol(pd, asset, symbol, [10.0] * 5)
+    _write_daily_clean_manifest(asset)
+    instruments = tmp_path / "instruments.parquet"
+    pd.DataFrame(
+        [
+            {"ts_code": "000001.SZ", "list_date": "19900101", "delist_date": None},
+            {"ts_code": "000002.SZ", "list_date": "19900101", "delist_date": "20200104"},
+            {"ts_code": "920001.BJ", "list_date": "20210101", "delist_date": None},
+        ]
+    ).to_parquet(instruments)
+    frame, summary = build_a_share_universe_frame(
+        AShareUniverseBuildOptions(
+            daily_clean_dir=asset,
+            instruments_file=instruments,
+            start_date="20200101",
+            end_date="20200131",
+            lookback_days=2,
+            min_window_days=2,
+        )
+    )
+    assert set(frame["symbol"]) == {"000001.SZ", "920001.BJ"}
+    assert summary["snapshot_admission"]["removed_conflict_rows"] == 1
+    assert summary["snapshot_admission"]["unresolved_rows"] == 1
+    assert summary["snapshot_admission"]["formal_eligible"] is False

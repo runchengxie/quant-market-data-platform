@@ -720,3 +720,7 @@ JSON schema 为 `quant.raw_observation_assessment.v1`，通过既有 owner 校�
 ## 板块资金流在线库归档
 
 `marketdata board-flow archive-export`、`archive-verify` 和 `archive-restore`分别用于只读快照导出、v1 产物校验及新库恢复。参数和发布边界见[板块资金流操作说明](operations/board-flow.md#board-flow-store-archive)。
+
+## 明确范围的研究准入
+
+[研究数据准入](operations/research-data-admission.zh-CN.md) 说明只读本地输入的股票池和稀疏资产凭证命令。结构校验及已存首尾范围不能证明历史 PIT 或应有交易日完整性。消费者必须保留未决资格，核对输入身份和完整请求范围。
