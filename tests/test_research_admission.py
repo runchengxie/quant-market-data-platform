@@ -488,3 +488,22 @@ def test_admission_parquet_reads_project_only_required_columns(tmp_path, monkeyp
         assert expected_sessions(path, "20240102", "20240102") == {"20240102"}
     else:
         assert set(instrument_master(path)) == {"000001.SZ"}
+
+
+def test_master_retains_prefixed_identifier_without_relaxing_universe_codes(tmp_path):
+    from quant_market_data_platform.universe_admission_rules import (
+        instrument_master,
+        validate_symbol,
+    )
+
+    _, instruments = _universe_inputs(tmp_path)
+    original = pd.read_parquet(instruments)
+    historical = {"ts_code": "T600018.SH", "list_date": "20000719", "delist_date": "20061020"}
+    pd.concat([original, pd.DataFrame([historical])]).to_parquet(instruments)
+    assert instrument_master(instruments)["T600018.SH"] == historical
+    with pytest.raises(ValueError, match="symbol"):
+        validate_symbol("T600018.SH")
+    historical["ts_code"] = "T600018.SZ"
+    pd.DataFrame([historical]).to_parquet(instruments)
+    with pytest.raises(ValueError, match="symbol"):
+        instrument_master(instruments)

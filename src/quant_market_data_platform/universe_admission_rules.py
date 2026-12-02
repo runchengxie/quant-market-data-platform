@@ -51,7 +51,10 @@ def instrument_master(path: Path) -> dict[str, dict[str, Any]]:
     table = pq.read_table(path, columns=columns)
     result = {}
     for row in table.to_pylist():
-        symbol = validate_symbol(row["ts_code"])
+        symbol = row["ts_code"]
+        # Stock-basic archives retain T-prefixed Shanghai identifiers; universe inputs stay strict.
+        if not isinstance(symbol, str) or not re.fullmatch(r"T[0-9]{6}\.SH", symbol):
+            symbol = validate_symbol(symbol)
         if symbol in result:
             raise ValueError("Instrument master contains duplicate securities")
         for key in ("list_date", "delist_date"):
