@@ -1,6 +1,6 @@
 # 研究数据准入
 
-[English](research-data-admission.md)
+[English page](research-data-admission.md)
 
 历史股票池或稀疏原始资产进入研究前，应先获取明确范围的 owner 凭证。结构校验和已存分区首尾范围仍是独立检查，两者都不能证明历史时点可用性。
 

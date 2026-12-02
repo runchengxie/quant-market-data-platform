@@ -1,6 +1,6 @@
 # Research data admission
 
-[简体中文](research-data-admission.zh-CN.md)
+[中文页面](research-data-admission.zh-CN.md)
 
 Use scoped owner receipts before treating historical universes or sparse raw assets as research inputs. Structural validation and stored extent remain separate checks. Neither proves historical point-in-time availability.
 

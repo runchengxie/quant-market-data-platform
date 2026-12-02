@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 
 PAGE_PAIRS = (
+    ("operations/research-data-admission.md", "operations/research-data-admission.zh-CN.md"),
     ("architecture/quant-repo-boundaries.en.md", "architecture/quant-repo-boundaries.md"),
     ("data-lifecycle-architecture.md", "data-lifecycle-architecture.zh-CN.md"),
     ("ownership-migration.en.md", "ownership-migration.md"),
@@ -97,9 +98,12 @@ def test_currently_translated_navigation_entries_use_english_pages() -> None:
             return [path for value in node for path in page_paths(value)]
         return [node] if isinstance(node, str) and node.endswith(".md") else []
 
-    canonical_page = "data-lifecycle-architecture.md"
+    canonical_pages = {
+        "data-lifecycle-architecture.md",
+        "operations/research-data-admission.md",
+    }
     pages = page_paths(nav[:-1])
-    assert all(path in {canonical_page, "index.md"} or path.endswith(".en.md") for path in pages)
+    assert all(path in canonical_pages | {"index.md"} or path.endswith(".en.md") for path in pages)
     for path, _ in PAGE_PAIRS:
         assert path in rendered
 
