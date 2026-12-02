@@ -61,6 +61,19 @@ def expected_sessions(calendar: Path, start: str, end: str) -> set[str]:
     return sessions
 
 
+def _partition_matches_date(parquet: Any, day: str) -> bool:
+    if "trade_date" not in parquet.schema_arrow.names or parquet.metadata.num_rows == 0:
+        return False
+    for batch in parquet.iter_batches(columns=["trade_date"], batch_size=65536):
+        for value in batch.column(0).to_pylist():
+            try:
+                if admission_date(value) != day:
+                    return False
+            except (ValueError, TypeError):
+                return False
+    return True
+
+
 def inspect_partition_dates(data: Path, options: dict[str, Any]) -> dict[str, Any]:
     import pyarrow.parquet as pq
 
@@ -78,19 +91,7 @@ def inspect_partition_dates(data: Path, options: dict[str, Any]) -> dict[str, An
         rows += parquet.metadata.num_rows
         if rows > options["max_rows"]:
             raise ValueError("Asset exceeds explicit row budget")
-        if "trade_date" not in parquet.schema_arrow.names or parquet.metadata.num_rows == 0:
-            invalid.add(day)
-            continue
-        valid = True
-        for batch in parquet.iter_batches(columns=["trade_date"], batch_size=65536):
-            for value in batch.column(0).to_pylist():
-                try:
-                    matches = admission_date(value) == day
-                except (ValueError, TypeError):
-                    matches = False
-                if not matches:
-                    valid = False
-        if valid:
+        if _partition_matches_date(parquet, day):
             observed.add(day)
         else:
             invalid.add(day)

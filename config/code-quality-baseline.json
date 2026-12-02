@@ -7,7 +7,7 @@
   ],
   "metrics": {
     "python_files": 653,
-    "python_lines": 151927,
+    "python_lines": 151935,
     "long_lines_over_100": 16,
     "functions_over_100": 37,
     "functions_over_250": 0,
@@ -19,8 +19,8 @@
   },
   "change_record": {
     "source_revision": "7b0e6e5bcffabd29470cf5b3bcc716bb3076d7a0",
-    "reason": "Add exactly seven Python files and 1195 net physical Python lines (646 to 653 files; 150732 to 151927 lines) for independently scoped universe admission, bounded sparse partition/calendar coverage, fixed read-only CLI entry points and synthetic regression tests. Includes pre-read 100000-row calendar guards and exact Parquet column projection. Separate modules keep every added function at or below 100 lines. Structural, complexity, argument-count, exclusions, typing, coverage and security budgets are unchanged.",
-    "exit_condition": "Tighten this exact seven-file/1195-line allowance when these admission capabilities or equivalent regressions are consolidated or retired. It grants no reserve or unconditional growth for other features; preserve all previous retirement conditions."
+    "reason": "Add exactly seven Python files and 1203 net physical Python lines (646 to 653 files; 150732 to 151935 lines) for independently scoped universe admission, bounded sparse partition/calendar coverage, fixed read-only CLI entry points and synthetic regression tests. Includes pre-read 100000-row calendar guards and exact Parquet column projection. Separate modules keep every added function at or below 100 lines. Structural, complexity, argument-count, exclusions, typing, coverage and security budgets are unchanged.",
+    "exit_condition": "Tighten this exact seven-file/1203-line allowance when these admission capabilities or equivalent regressions are consolidated or retired. It grants no reserve or unconditional growth for other features; preserve all previous retirement conditions."
   },
   "previous_change_records": [
     {

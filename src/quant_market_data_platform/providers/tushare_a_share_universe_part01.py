@@ -246,6 +246,19 @@ def _universe_daily_clean_dir(options: AShareUniverseBuildOptions) -> Path:
     return _resolved_path(assets["daily_clean"])
 
 
+def _filter_snapshot_universe(
+    universe: pd.DataFrame, instruments_file: str | Path | None
+) -> tuple[pd.DataFrame, dict[str, Any] | None]:
+    if instruments_file is None:
+        return universe, None
+    from quant_market_data_platform.universe_admission import filter_snapshot_conflicts
+
+    universe, admission = filter_snapshot_conflicts(universe, instruments_file)
+    if universe.empty:
+        raise ValueError("No eligible symbols remain after snapshot conflict filtering")
+    return universe, admission
+
+
 def build_a_share_universe_frame(
     options: AShareUniverseBuildOptions,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
@@ -292,13 +305,7 @@ def build_a_share_universe_frame(
         raise ValueError("No eligible symbols found after applying lookback and liquidity filters.")
 
     universe = pd.concat(rows, ignore_index=True)
-    admission = None
-    if options.instruments_file is not None:
-        from quant_market_data_platform.universe_admission import filter_snapshot_conflicts
-
-        universe, admission = filter_snapshot_conflicts(universe, options.instruments_file)
-        if universe.empty:
-            raise ValueError("No eligible symbols remain after snapshot conflict filtering")
+    universe, admission = _filter_snapshot_universe(universe, options.instruments_file)
     universe = _filter_universe_by_top_quantile(universe, options.top_quantile)
     universe = universe.sort_values(
         ["trade_date", "liq_metric", "symbol"],
