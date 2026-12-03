@@ -382,3 +382,9 @@ The [board-flow Parquet v1 contract](contracts/board-flow-archive.md) defines lo
 ## Scoped research admission
 
 [Research data admission](operations/research-data-admission.md) documents the local-only universe and sparse-asset receipt commands. Structural validation and stored extent do not establish historical PIT or expected-session completeness. Consumers must retain unresolved qualifications and verify exact input identity and full requested scope.
+
+## Cumulative candidate receipt
+
+`quant.cumulative_candidate.v1` describes an isolated physical union for `limit_step` or `limit_cpt_list`. `identity` pins manifest bytes and a SHA-256 inventory of relative paths, sizes and file contents. File budgets count Parquet files; byte budgets also include the manifest. `totals` contains owner-calculated cumulative rows, symbols and files; `run_totals` and `query` retain the staged request scope. `stored_coverage` remains physical partition extent only. `candidate_provenance` retains base/stage identities, accepted dates, owner revision and source-dirty state. `current_publication=unchanged` and `historical_pit=unknown` are mandatory limitations. This receipt is neither a current publication transaction nor an empty-response, historical availability or economic eligibility certificate.
+
+Candidate manifest reads are capped at 1 MiB; traversal is capped at `3 * max_files + 4` entries, including directories. Copied partition hashes must match the pinned pre-copy records.

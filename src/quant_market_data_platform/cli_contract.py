@@ -8,6 +8,7 @@ from typing import Any
 
 from quant_market_data_platform.publication_lock import publication_lock
 
+from .cli_cumulative_candidate import add_candidate_parser
 from .contract import build_current_contract, write_current_contract
 from .contract_health import (
     ContractInspectionOptions,
@@ -97,6 +98,7 @@ def add_contract_parser(subparsers: argparse._SubParsersAction) -> None:
     from .cli_research_admission import add_asset_admission_parser
 
     add_asset_admission_parser(contract_subparsers)
+    add_candidate_parser(contract_subparsers)
     from .agent_access import handle_assess
 
     assess = contract_subparsers.add_parser(

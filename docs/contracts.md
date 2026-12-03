@@ -712,3 +712,9 @@ v2 零量正额记录使用 `anomaly_kind=zero_volume_nonzero_amount_rows`、`sc
 ## 明确范围的研究准入
 
 [研究数据准入](operations/research-data-admission.zh-CN.md) 说明只读本地输入的股票池和稀疏资产凭证命令。结构校验及已存首尾范围不能证明历史 PIT 或应有交易日完整性。消费者必须保留未决资格，核对输入身份和完整请求范围。
+
+## 累计候选凭证
+
+`quant.cumulative_candidate.v1` 描述 `limit_step` 或 `limit_cpt_list` 的隔离物理并集。`identity` 固定清单字节以及相对路径、大小和文件内容组成的 SHA-256 目录身份。文件预算统计 Parquet 文件。字节预算也包含清单。`totals` 为所有者计算的累计行数、证券数和文件数。`run_totals`、`query` 保留暂存请求的范围。`stored_coverage` 只说明物理分区范围。`candidate_provenance` 保留基础与暂存身份、接纳日期、所有者修订与源代码脏状态。`current_publication=unchanged`、`historical_pit=unknown` 为必须保留的限制。该凭证不构成 current 发布事务、空响应证明、历史可得性证明或经济资格证明。
+
+候选清单读取上限为 1 MiB。遍历上限为 `3 * max_files + 4` 个条目，包含目录。复制后的每个分区摘要必须符合复制前固定的记录。
