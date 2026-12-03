@@ -10,7 +10,9 @@ import pyarrow.parquet as pq
 from quant_market_data_platform.stored_coverage import trade_date_inventory
 
 
-def _stored_partition_totals(data_dir: Path) -> dict[str, int]:
+def _stored_partition_totals(
+    data_dir: Path, *, max_files: int | None = None, max_rows: int | None = None
+) -> dict[str, int]:
     rows = 0
     files = 0
     symbols: set[str] = set()
@@ -18,6 +20,10 @@ def _stored_partition_totals(data_dir: Path) -> dict[str, int]:
         with pq.ParquetFile(path) as parquet:
             rows += parquet.metadata.num_rows
             files += 1
+            if (max_files is not None and files > max_files) or (
+                max_rows is not None and rows > max_rows
+            ):
+                raise ValueError("Stored partition totals exceed explicit budget")
             symbol_column = next(
                 (name for name in ("symbol", "ts_code") if name in parquet.schema_arrow.names), None
             )

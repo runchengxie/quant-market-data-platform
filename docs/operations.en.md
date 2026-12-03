@@ -380,3 +380,9 @@ The pilot v2 preserves directory identifiers separately from record IDs. An expl
 ## Scoped research admission
 
 [Research data admission](operations/research-data-admission.md) documents the local-only universe and sparse-asset receipt commands. Structural validation and stored extent do not establish historical PIT or expected-session completeness. Consumers must retain unresolved qualifications and verify exact input identity and full requested scope.
+
+## Isolated cumulative limit candidates
+
+`marketdata contract materialize-trade-date-candidate` builds an absent physical candidate directory from a pinned base and a fresh nonempty stage. It supports `limit_step` and `limit_cpt_list` only. Supply `--dataset`, `--base-dir`, `--stage-dir`, `--candidate-dir`, comma-separated `--expected-dates`, `--base-manifest-sha256`, `--base-content-sha256`, `--stage-manifest-sha256`, `--stage-content-sha256`, and positive `--max-files`, `--max-content-bytes`, `--max-rows`. Obtain both identities with the installed owner API `inspect_candidate_source(path, CandidateLimits(...))`; retain independently approved identities before executing the command.
+
+Inputs and all ancestors must be physical and disjoint. Exact staged dates must have nonempty partitions and required fields; unsupported empty responses remain blocked. The owner recalculates cumulative counters and physical extent while preserving the stage query and run counters. Sources are compared before and after materialization; this detects observed drift and does not lock out unrelated writers. Failure discards only the newly created candidate. No current alias, contract or registry changes. Candidate acceptance does not approve historical PIT, security completeness or eligibility.
