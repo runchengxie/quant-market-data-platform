@@ -305,3 +305,52 @@ def test_special_file_descriptors_are_rejected_without_waiting(tmp_path):
             function(fifo)
     with pytest.raises(ValueError):
         copy_partition(fifo, tmp_path / "output", 100)
+
+
+@pytest.mark.parametrize("oversized_first_partition", [True, False])
+def test_row_budget_rejects_before_decoding_over_budget_partition(
+    tmp_path, monkeypatch, oversized_first_partition
+):
+    import pyarrow.parquet as pq
+
+    from quant_market_data_platform import cumulative_candidate as api
+
+    options = request(tmp_path)
+    if oversized_first_partition:
+        first = sorted((options.base_dir / "data").rglob("*.parquet"))[0]
+        frame = pd.read_parquet(first)
+        pd.concat([frame, frame], ignore_index=True).to_parquet(first, index=False)
+        options = replace(
+            options, base_identity=api.inspect_candidate_source(options.base_dir, options.limits)
+        )
+    options = replace(options, limits=replace(options.limits, max_rows=1))
+    iterations = []
+    original = pq.ParquetFile.iter_batches
+
+    def tracked_iteration(parquet, *args, **kwargs):
+        iterations.append(parquet.metadata.num_rows)
+        return original(parquet, *args, **kwargs)
+
+    monkeypatch.setattr(pq.ParquetFile, "iter_batches", tracked_iteration)
+    with pytest.raises(ValueError, match="Source exceeds row budget"):
+        api.materialize_trade_date_candidate(options)
+    assert iterations == ([] if oversized_first_partition else [1])
+    assert not options.candidate_dir.exists()
+
+
+def test_run_totals_only_stage_materializes(tmp_path):
+    from quant_market_data_platform import cumulative_candidate as api
+
+    options = request(tmp_path)
+    path = options.stage_dir / "manifest.yml"
+    staged = yaml.safe_load(path.read_text())
+    staged["run_totals"] = staged.pop("totals")
+    path.write_text(yaml.safe_dump(staged))
+    options = replace(
+        options, stage_identity=api.inspect_candidate_source(options.stage_dir, options.limits)
+    )
+    api.materialize_trade_date_candidate(options)
+    manifest = yaml.safe_load((options.candidate_dir / "manifest.yml").read_text())
+    assert manifest["run_totals"] == staged["run_totals"]
+    assert manifest["totals"]["rows"] == manifest["totals"]["files"] == 3
+    assert api.inspect_candidate_source(options.stage_dir, options.limits) == options.stage_identity

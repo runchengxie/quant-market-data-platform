@@ -75,21 +75,21 @@ def _validate_source(path: Path, options: CandidateRequest, *, staged: bool) -> 
             continue
         day = file.parent.name.removeprefix("trade_date=")
         dates.add(day)
-        rows += _partition_rows(file, day, options)
-        if rows > options.limits.max_rows:
-            raise ValueError("Source exceeds row budget")
+        rows += _partition_rows(file, day, options, remaining_rows=options.limits.max_rows - rows)
     if staged:
         _validate_stage(payload, query, dates, rows, options)
     return payload
 
 
-def _partition_rows(file: Path, day: str, options: CandidateRequest) -> int:
+def _partition_rows(file: Path, day: str, options: CandidateRequest, *, remaining_rows: int) -> int:
     with pq.ParquetFile(file) as parquet:
         if (
             not set(_FIELDS[options.dataset]).issubset(parquet.schema_arrow.names)
             or parquet.metadata.num_rows < 1
         ):
             raise ValueError("Missing required fields or empty partition")
+        if parquet.metadata.num_rows > remaining_rows:
+            raise ValueError("Source exceeds row budget")
         for batch in parquet.iter_batches(batch_size=65536, columns=["trade_date"]):
             if any(str(value) != day for value in batch.column(0).to_pylist()):
                 raise ValueError("Partition row dates mismatch")
@@ -155,7 +155,8 @@ def _candidate_manifest(
 ) -> dict[str, Any]:
     manifest = copy.deepcopy(staged)
     manifest["output_dir"] = str(target)
-    manifest["run_totals"] = copy.deepcopy(staged.get("run_totals", staged["totals"]))
+    run_totals = staged["run_totals"] if "run_totals" in staged else staged["totals"]
+    manifest["run_totals"] = copy.deepcopy(run_totals)
     manifest["totals"] = _stored_partition_totals(
         target / "data", max_files=options.limits.max_files, max_rows=options.limits.max_rows
     )
