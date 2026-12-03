@@ -729,4 +729,4 @@ JSON schema 为 `quant.raw_observation_assessment.v1`，通过既有 owner 校�
 
 `marketdata contract materialize-trade-date-candidate` 使用固定身份的基础目录和新抓取的非空分区，生成一个原先不存在的物理候选目录。当前只支持 `limit_step`、`limit_cpt_list`。参数为 `--dataset`、`--base-dir`、`--stage-dir`、`--candidate-dir`、逗号分隔的 `--expected-dates`、`--base-manifest-sha256`、`--base-content-sha256`、`--stage-manifest-sha256`、`--stage-content-sha256`，以及正整数预算 `--max-files`、`--max-content-bytes`、`--max-rows`。使用已安装的数据所有者 API `inspect_candidate_source(path, CandidateLimits(...))` 获取身份，在执行前独立保留已核准的身份记录。
 
-输入及其祖先目录必须为物理路径，且互不包含。暂存分区必须覆盖指定日期、包含必需字段且非空；未经证实的空响应仍被拒绝。所有者重新计算累计计数和物理覆盖范围，单独保留暂存查询与本次运行统计。生成前后比较来源身份，以检测观察到的变化；该机制不会阻止其他写入者。失败时只清理本次新建的候选。不修改 current 别名、契约或注册表，也不确认历史 PIT、逐证券完整性或资格。
+输入及其祖先目录必须为物理路径，且互不包含。暂存分区必须覆盖指定日期、包含必需字段且非空。未经证实的空响应仍被拒绝。所有者重新计算累计计数和物理覆盖范围，单独保留暂存查询与本次运行统计。生成前后比较来源身份，以检测观察到的变化。该机制不会阻止其他写入者。失败时只清理本次新建的候选。不修改 current 别名、契约或注册表，也不确认历史 PIT、逐证券完整性或资格。
