@@ -388,3 +388,7 @@ The [board-flow Parquet v1 contract](contracts/board-flow-archive.md) defines lo
 `quant.cumulative_candidate.v1` describes an isolated physical union for `limit_step` or `limit_cpt_list`. `identity` pins manifest bytes and a SHA-256 inventory of relative paths, sizes and file contents. File budgets count Parquet files; byte budgets also include the manifest. `totals` contains owner-calculated cumulative rows, symbols and files; `run_totals` and `query` retain the staged request scope. `stored_coverage` remains physical partition extent only. `candidate_provenance` retains base/stage identities, accepted dates, owner revision and source-dirty state. `current_publication=unchanged` and `historical_pit=unknown` are mandatory limitations. This receipt is neither a current publication transaction nor an empty-response, historical availability or economic eligibility certificate.
 
 Candidate manifest reads are capped at 1 MiB; traversal is capped at `3 * max_files + 4` entries, including directories. Copied partition hashes must match the pinned pre-copy records.
+
+## Index-series semantics
+
+[Offline declarations and evidence identity](contracts/index-series-semantics.en-US.md) distinguish price, total-return and constituent-weight assets; phase one never grants SC021 or PIT admission.

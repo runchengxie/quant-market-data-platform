@@ -6,8 +6,8 @@
     "tests"
   ],
   "metrics": {
-    "python_files": 657,
-    "python_lines": 152807,
+    "python_files": 659,
+    "python_lines": 153181,
     "long_lines_over_100": 16,
     "functions_over_100": 37,
     "functions_over_250": 0,
@@ -18,11 +18,16 @@
     "tests_over_1000": 6
   },
   "change_record": {
-    "source_revision": "f7dd1e19fe0b3390a440ae5eb4257ecb6eb58657",
-    "reason": "Add exactly four Python files and 849 net physical Python lines (653 to 657 files; 151958 to 152807 lines) for bounded owner cumulative candidate materialization, physical content inventory, fixed CLI and mutation/resource regressions. No implicit current publication; all complexity, structural, argument-count, coverage, typing, safety and exclusion budgets unchanged.",
-    "exit_condition": "Tighten the exact four-file/849-line allowance when this candidate capability or equivalent regressions are consolidated or retired; no reserve for unrelated growth; preserve earlier retirement conditions."
+    "source_revision": "ec41c2c825e3aaadce800a4ab4d68ba300e43b8f",
+    "reason": "Add exactly two Python files and 374 physical Python lines for offline index-series declaration/evidence identity validation and synthetic refusals. No provider calls, production changes, total-return calculation or SC021/PIT promotion. All complexity, function/argument length, structural, security and exclusion budgets unchanged.",
+    "exit_condition": "Tighten the exact two-file/line allowance when this validator or equivalent tests are consolidated or retired; no reserve for unrelated growth; preserve earlier retirement conditions."
   },
   "previous_change_records": [
+    {
+      "source_revision": "f7dd1e19fe0b3390a440ae5eb4257ecb6eb58657",
+      "reason": "Add exactly four Python files and 849 net physical Python lines (653 to 657 files; 151958 to 152807 lines) for bounded owner cumulative candidate materialization, physical content inventory, fixed CLI and mutation/resource regressions. No implicit current publication; all complexity, structural, argument-count, coverage, typing, safety and exclusion budgets unchanged.",
+      "exit_condition": "Tighten the exact four-file/849-line allowance when this candidate capability or equivalent regressions are consolidated or retired; no reserve for unrelated growth; preserve earlier retirement conditions."
+    },
     {
       "source_revision": "7b0e6e5bcffabd29470cf5b3bcc716bb3076d7a0",
       "reason": "Add exactly seven Python files and 1226 net physical Python lines (646 to 653 files; 150732 to 151958 lines) for independently scoped universe admission, bounded sparse partition/calendar coverage, fixed read-only CLI entry points and synthetic regression tests. Includes pre-read 100000-row calendar guards and exact Parquet column projection. Separate modules keep every added function at or below 100 lines. Structural, complexity, argument-count, exclusions, typing, coverage and security budgets are unchanged.",
