@@ -721,4 +721,4 @@ v2 零量正额记录使用 `anomaly_kind=zero_volume_nonzero_amount_rows`、`sc
 
 ## 指数序列语义
 
-[离线声明与证据身份核验](contracts/index-series-semantics.zh-CN.md)区分价格、总回报和成分权重；不认证PIT，第一阶段SC021资格始终为false。
+[离线声明与证据身份核验](contracts/index-series-semantics.zh-CN.md)区分价格、总回报和成分权重。不认证PIT，第一阶段SC021资格始终为false。
