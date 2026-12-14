@@ -1,0 +1,127 @@
+name: Merge low-risk Dependabot updates
+
+on:
+  workflow_run:
+    workflows: ["Quality","Public documentation"]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  dependency-update:
+    if: >-
+      github.repository == 'runchengxie/quant-market-data-platform' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    concurrency: dependency-update-${{ github.event.workflow_run.head_sha }}
+    steps:
+      # Only read data through the API. Never check out or execute PR code here.
+      - name: Verify the exact revision and merge only while main is current
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, re, subprocess, tomllib
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["workflow_run"]
+          lock = "uv.lock"
+          patch = ["filelock","psutil"]
+          development = ["pytest","pytest-cov","ruff","pip-audit","ty","python-dotenv"]
+          required = set(["quality","build"])
+
+          def require(ok, reason):
+              if not ok:
+                  print("Manual review or new run needed:", reason)
+                  raise SystemExit(0)
+
+          def api(path, *args):
+              return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/{path}", *args]))
+
+          def version(value):
+              require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", value), "nonstandard version")
+              return tuple(map(int, value.split(".")))
+
+          def packages(ref):
+              data = subprocess.check_output([
+                  "gh", "api", f"repos/{repo}/contents/{lock}?ref={ref}",
+                  "-H", "Accept: application/vnd.github.raw+json",
+              ])
+              return tomllib.loads(data.decode())
+
+          require(len(run["pull_requests"]) == 1, "ambiguous PR")
+          number = run["pull_requests"][0]["number"]
+          pr = api(f"pulls/{number}")
+          head = run["head_sha"]
+          require(pr["state"] == "open" and not pr["draft"] and not pr["auto_merge"], "PR state")
+          require(pr["user"]["login"] == "dependabot[bot]" and pr["head"]["repo"]["full_name"] == repo
+                  and pr["head"]["sha"] == head and pr["base"]["ref"] == "main", "PR identity")
+          require(pr["commits"] == pr["changed_files"] == 1, "not a single update")
+          commit = api(f"commits/{head}")
+          require(commit["author"]["login"] == "dependabot[bot]" and commit["commit"]["verification"]["verified"],
+                  "unverified author")
+          base = api("git/ref/heads/main")["object"]["sha"]
+          require([p["sha"] for p in commit["parents"]] == [base], "outdated branch")
+          files = api(f"pulls/{number}/files")
+          require(len(files) == 1 and files[0]["filename"] == lock and files[0]["status"] == "modified",
+                  "only lockfile changes qualify")
+          before, after = packages(base), packages(head)
+          old, new = before.pop("package"), after.pop("package")
+          require(before == after and len(old) == len(new), "lock structure")
+          changes = [(a,b) for a,b in zip(old,new) if a != b]
+          require(len(changes) == 1, "multiple packages")
+          a, b = changes[0]
+          name = a["name"]
+          require(name in patch + development, "package outside allowlist")
+          v, w = version(a.pop("version")), version(b.pop("version"))
+          require(v < w and v[0] == w[0] and (v[1] == w[1] or name in development and v[0] > 0),
+                  "major, unstable minor or downgrade")
+          for pkg in (a, b):
+              require(pkg["source"] == {"registry": "https://pypi.org/simple"}, "registry")
+              for artifact in [pkg.pop("sdist"), *pkg.pop("wheels")]:
+                  require(artifact["url"].startswith("https://files.pythonhosted.org/packages/")
+                          and re.fullmatch("sha256:[a-f0-9]{64}", artifact["hash"]), "artifact")
+          require(a == b, "other package metadata changed")
+          comments = api(f"issues/{number}/comments?per_page=100")
+          require(len(comments) == pr["comments"] and all(c["user"]["login"] == "dependabot[bot]" for c in comments)
+                  and not pr["review_comments"] and not api(f"pulls/{number}/reviews"),
+                  "discussion or review")
+          checks = api(f"commits/{head}/check-runs?per_page=100")
+          require(checks["total_count"] == len(checks["check_runs"]), "incomplete checks")
+          passed = set()
+          for check in checks["check_runs"]:
+              if check["name"] in ("deploy", "publish") and check["conclusion"] == "skipped":
+                  continue
+              if check["name"] == "CodeQL" and check["conclusion"] == "neutral" and "CodeQL" not in required:
+                  continue
+              require(check["conclusion"] == "success", "checks pending or unsuccessful")
+              if check["app"]["id"] == (57789 if check["name"] == "CodeQL" else 15368):
+                  passed.add(check["name"])
+          require(required <= passed, "missing required checks")
+          status = api(f"commits/{head}/status")
+          require(not status["total_count"] or status["state"] == "success", "legacy status")
+          rules = api("rules/branches/main")
+          guarded = {item["context"] for rule in rules if rule["type"] == "required_status_checks"
+                     and rule["parameters"]["strict_required_status_checks_policy"]
+                     for item in rule["parameters"]["required_status_checks"] if item.get("integration_id") == 15368}
+          require(set(["quality"]) <= guarded, "main protection missing")
+          current = api(f"pulls/{number}")
+          require(current["mergeable_state"] == "clean" and current["head"]["sha"] == head
+                  and current["base"]["ref"] == "main" and not current["draft"]
+                  and current["comments"] == len(comments) and not current["review_comments"]
+                  and api("git/ref/heads/main")["object"]["sha"] == base, "state changed")
+          # The strict main ruleset guards against a concurrent change to the base.
+          result = api(f"pulls/{number}/merge", "-X", "PUT", "-f", f"sha={head}", "-f", "merge_method=squash")
+          if not result["merged"]:
+              raise RuntimeError("GitHub refused the merge")
+          print("Merged", number, name, result["sha"])
