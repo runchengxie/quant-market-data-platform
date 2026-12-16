@@ -5,6 +5,12 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
+    groups:
+      python-patches:
+        patterns: ["*"]
+        # Keep individually reviewed lock updates eligible for the single-package gate.
+        exclude-patterns: ["filelock", "psutil", "pytest", "pytest-cov", "ruff", "pip-audit", "ty", "python-dotenv"]
+        update-types: ["patch"]
     labels:
       - "dependencies"
     ignore:
