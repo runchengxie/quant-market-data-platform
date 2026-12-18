@@ -667,15 +667,12 @@ def _write_normalized_asset(
     part_path = root / "data" / "part.parquet"
     pd.DataFrame(prepared_rows).to_parquet(part_path, index=False)
     latest_start = bundle_ladder[-1]["retrieval_start_date"] if bundle_ladder else None
-    valid_through = (
-        (pd.Timestamp(latest_start) + pd.Timedelta(days=max_observation_age_days)).strftime(
-            "%Y%m%d"
-        )
-        if latest_start and latest_vintage
-        else None
-    )
-    if not latest_vintage or not valid_through or valid_through < latest_vintage:
-        valid_through = None
+    valid_through = None
+    if latest_start and latest_vintage:
+        expiry = pd.Timestamp(latest_start) + pd.Timedelta(days=max_observation_age_days)
+        expiry_date = expiry.strftime("%Y%m%d")
+        if expiry_date >= latest_vintage:
+            valid_through = expiry_date
     (root / "manifest.yml").write_text(
         yaml.safe_dump(
             {
