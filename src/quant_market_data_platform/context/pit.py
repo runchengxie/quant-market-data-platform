@@ -20,7 +20,7 @@ class ContextPITPanel:
 def _utc_timestamp(value: str | datetime | pd.Timestamp) -> pd.Timestamp:
     timestamp = pd.Timestamp(value)
     if timestamp.tzinfo is None:
-        return timestamp.tz_localize("UTC")  # ty: ignore[invalid-return-type]
+        return timestamp.tz_localize("UTC")  # ty: ignore[invalid-explicit-return]
     return timestamp.tz_convert("UTC")
 
 

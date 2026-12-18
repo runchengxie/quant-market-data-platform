@@ -333,7 +333,7 @@ def _period_bounds(value: object, frequency: str) -> tuple[pd.Timestamp, pd.Time
         month = 3 * (quarter - 1) + 1
         start = pd.Timestamp(year=year, month=month, day=1, tz="UTC")
         end = start + pd.offsets.QuarterEnd(startingMonth=3)
-        return start, end  # ty: ignore[invalid-return-type]
+        return start, end  # ty: ignore[invalid-explicit-return]
     raise ValueError(f"unsupported context frequency: {frequency}")
 
 
@@ -342,7 +342,7 @@ def _known_daily_release(period_end: pd.Timestamp, endpoint: str) -> pd.Timestam
         return None
     # TuShare documents both feeds as published by noon China time. Noon is conservative for LPR.
     local_noon_utc = datetime.combine(period_end.date(), time(hour=4), tzinfo=UTC)
-    return pd.Timestamp(local_noon_utc)  # ty: ignore[invalid-return-type]
+    return pd.Timestamp(local_noon_utc)  # ty: ignore[invalid-explicit-return]
 
 
 def _schedule_release(
@@ -371,7 +371,7 @@ def _schedule_release(
     candidates = available.loc[(available > lower) & (available <= upper)]
     if candidates.empty:
         return None
-    return pd.Timestamp(candidates.min())  # ty: ignore[invalid-return-type]
+    return pd.Timestamp(candidates.min())  # ty: ignore[invalid-explicit-return]
 
 
 def _is_observed_vintage(retrieved_at: pd.Timestamp, release_at: pd.Timestamp | None) -> bool:

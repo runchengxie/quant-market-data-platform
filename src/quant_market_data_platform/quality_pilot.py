@@ -172,10 +172,10 @@ def run_l2_pilot(options: L2PilotOptions) -> dict[str, Any]:
                 rows_read += batch.num_rows
                 summary["keep"] += canonical.num_rows
                 summary["tag"] += labels.filter(
-                    pa.compute.equal(labels["decision"], "tag")  # ty: ignore[unresolved-attribute]
+                    pa.compute.equal(labels["decision"], "tag")  # ty: ignore[missing-attribute]
                 ).num_rows
                 summary["exclude"] += labels.filter(
-                    pa.compute.equal(labels["decision"], "exclude")  # ty: ignore[unresolved-attribute]
+                    pa.compute.equal(labels["decision"], "exclude")  # ty: ignore[missing-attribute]
                 ).num_rows
                 if canonical_writer is None:
                     canonical_writer = _open_writer(canonical_path, canonical.schema, resources)

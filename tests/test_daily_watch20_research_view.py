@@ -133,6 +133,17 @@ def _patch_duckdb_result(monkeypatch, result: pd.DataFrame) -> None:
     )
 
 
+def _load_day(assets, start="20260828", end="20260828"):
+    return load_daily_watch20_daily(assets, start_date=start, end_date=end, threads=1)
+
+
+@pytest.mark.parametrize(("start", "end"), [("NaT", "20260831"), ("20260828", "NaT")])
+def test_daily_result_rejects_missing_date_bounds(monkeypatch, tmp_path, start, end):
+    _patch_duckdb_result(monkeypatch, _rows())
+    with pytest.raises(ValueError, match="date bounds"):
+        _load_day(_assets(tmp_path), start, end)
+
+
 def test_daily_watch20_loader_exposes_all_three_valuation_inputs(
     monkeypatch,
     tmp_path: Path,
@@ -140,12 +151,7 @@ def test_daily_watch20_loader_exposes_all_three_valuation_inputs(
     assets = _assets(tmp_path)
     _patch_duckdb(monkeypatch, _rows(), selected_date="20260828")
 
-    loaded = load_daily_watch20_daily(
-        assets,
-        start_date="20260828",
-        end_date="20260828",
-        threads=1,
-    )
+    loaded = _load_day(assets)
 
     assert list(loaded["trade_date"].astype(str)) == ["20260828"]
     assert loaded.loc[0, ["pb", "pe_ttm", "ps_ttm"]].to_dict() == {
@@ -166,12 +172,7 @@ def test_daily_watch20_loader_rejects_duplicate_stock_date_rows(
     _patch_duckdb(monkeypatch, source, selected_date="20260828")
 
     with pytest.raises(ValueError, match="duplicate stock-date"):
-        load_daily_watch20_daily(
-            assets,
-            start_date="20260828",
-            end_date="20260828",
-            threads=1,
-        )
+        _load_day(assets)
 
 
 def test_daily_watch20_loader_rejects_missing_contract_result_columns(
@@ -183,12 +184,7 @@ def test_daily_watch20_loader_rejects_missing_contract_result_columns(
     _patch_duckdb_result(monkeypatch, result)
 
     with pytest.raises(ValueError, match="missing columns.*st_available_from"):
-        load_daily_watch20_daily(
-            assets,
-            start_date="20260828",
-            end_date="20260828",
-            threads=1,
-        )
+        _load_day(assets)
 
 
 def test_daily_watch20_loader_rejects_rows_outside_requested_date_range(
@@ -201,12 +197,7 @@ def test_daily_watch20_loader_rejects_rows_outside_requested_date_range(
     _patch_duckdb_result(monkeypatch, result)
 
     with pytest.raises(ValueError, match="escaped the requested date range"):
-        load_daily_watch20_daily(
-            assets,
-            start_date="20260828",
-            end_date="20260828",
-            threads=1,
-        )
+        _load_day(assets)
 
 
 def test_daily_watch20_loader_rejects_legacy_daily_clean_manifest(
