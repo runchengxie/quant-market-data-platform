@@ -674,7 +674,8 @@ def _write_normalized_asset(
         if latest_start and latest_vintage
         else None
     )
-    valid_through = valid_through if valid_through and valid_through >= latest_vintage else None
+    if not latest_vintage or not valid_through or valid_through < latest_vintage:
+        valid_through = None
     (root / "manifest.yml").write_text(
         yaml.safe_dump(
             {

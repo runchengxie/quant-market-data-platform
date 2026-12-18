@@ -189,9 +189,11 @@ def _validate_daily_watch20_daily_result(
     if frame.duplicated(["trade_date", "symbol"]).any():
         raise ValueError("DailyWatch20 daily result contains duplicate stock-date rows")
     dates = pd.to_datetime(frame["trade_date"], errors="raise").dt.normalize()
-    start = pd.Timestamp(start_date).normalize()  # ty: ignore[unresolved-attribute]
-    end = pd.Timestamp(end_date).normalize()  # ty: ignore[unresolved-attribute]
-    if dates.lt(start).any() or dates.gt(end).any():
+    start = pd.Timestamp(start_date)
+    end = pd.Timestamp(end_date)
+    if not isinstance(start, pd.Timestamp) or not isinstance(end, pd.Timestamp):
+        raise ValueError("DailyWatch20 date bounds must not be NaT")
+    if dates.lt(start.normalize()).any() or dates.gt(end.normalize()).any():
         raise ValueError("DailyWatch20 daily result escaped the requested date range")
     return frame
 

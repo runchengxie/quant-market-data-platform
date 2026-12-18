@@ -70,7 +70,7 @@ def read_snapshot(snapshot: Path) -> tuple[dict[str, Any], bytes]:
 def _receipt_time(receipt: Mapping[str, Any]) -> pd.Timestamp:
     value = pd.Timestamp(receipt.get("retrieved_at"))
     if value.tzinfo is None:
-        return value.tz_localize("UTC")  # ty: ignore[invalid-return-type]
+        return value.tz_localize("UTC")  # ty: ignore[invalid-explicit-return]
     return value.tz_convert("UTC")
 
 

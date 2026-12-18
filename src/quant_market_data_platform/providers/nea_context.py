@@ -130,7 +130,7 @@ def _publication_date(text: str) -> pd.Timestamp:
     if match is None:
         raise NEAContextSchemaError("NEA release lacks publication date")
     date_text = "-".join(match.groups())
-    return pd.Timestamp(date_text, tz="Asia/Shanghai").tz_convert("UTC")  # ty: ignore[invalid-return-type]
+    return pd.Timestamp(date_text, tz="Asia/Shanghai").tz_convert("UTC")  # ty: ignore[invalid-explicit-return]
 
 
 def _monthly_segment(text: str) -> tuple[int, str]:
@@ -150,7 +150,7 @@ def _target_period(published_at: pd.Timestamp, month: int) -> tuple[pd.Timestamp
     published_local = published_at.tz_convert("Asia/Shanghai")
     year = published_local.year - 1 if month > published_local.month else published_local.year
     start = pd.Timestamp(year=year, month=month, day=1, tz="UTC")
-    return start, start + pd.offsets.MonthEnd(1)  # ty: ignore[invalid-return-type]
+    return start, start + pd.offsets.MonthEnd(1)  # ty: ignore[invalid-explicit-return]
 
 
 def _metric(segment: str, item: NEAElectricitySpec) -> tuple[float, float] | None:

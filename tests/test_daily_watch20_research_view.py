@@ -7,6 +7,7 @@ import pytest
 
 from quant_market_data_platform.research_views.daily_watch20_data import (
     DailyWatch20Assets,
+    _validate_daily_watch20_daily_result,
     load_daily_watch20_daily,
 )
 
@@ -49,6 +50,12 @@ def _rows() -> pd.DataFrame:
             },
         ]
     )
+
+
+@pytest.mark.parametrize(("start", "end"), [("NaT", "20260831"), ("20260828", "NaT")])
+def test_daily_result_rejects_missing_date_bounds(start, end):
+    with pytest.raises(ValueError, match="date bounds"):
+        _validate_daily_watch20_daily_result(_rows(), start_date=start, end_date=end)
 
 
 def _assets(tmp_path: Path) -> DailyWatch20Assets:
