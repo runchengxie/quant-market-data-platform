@@ -45,10 +45,7 @@ main() {
     python scripts/dev/compatibility_governance.py --check
     python scripts/dev/architecture_governance.py --check
     python scripts/dev/run_pytest_isolated.py -- -q --basetemp "$TMPDIR/pytest"
-    uv export --locked --all-extras --format requirements-txt --no-hashes \
-        --no-emit-project --no-emit-local --no-emit-package research-code-quality \
-        > "$TMPDIR/requirements.txt"
-    python -m pip_audit --strict --no-deps --disable-pip -r "$TMPDIR/requirements.txt"
+    "$BASH" scripts/dev/audit_dependencies.sh quality
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
