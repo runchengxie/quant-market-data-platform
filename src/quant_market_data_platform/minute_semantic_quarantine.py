@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from quant_market_data_platform.minute_storage import logical, physical
+
 SCHEMA = "tushare.minute.semantic_quarantine.v1"
 SCHEMA_V2 = "tushare.minute.semantic_quarantine.v2"
 ZERO_VOLUME = "zero_volume_nonzero_amount_rows"
@@ -22,12 +24,12 @@ def file_hash(path: Path) -> str:
 
 def reference(root: Path, path: Path) -> dict[str, str]:
     path = path.resolve(strict=True)
-    return {"path": str(path.relative_to(root.resolve())), "sha256": file_hash(path)}
+    return {"path": str(logical(path).relative_to(root.resolve())), "sha256": file_hash(path)}
 
 
 def bound_path(root: Path, ref: dict) -> Path:
-    path = (root / ref["path"]).resolve(strict=True)
-    path.relative_to(root.resolve())
+    path = physical(root / ref["path"]).resolve(strict=True)
+    logical(path).relative_to(root.resolve())
     if file_hash(path) != ref["sha256"]:
         raise ValueError("quarantine evidence hash changed")
     return path
@@ -98,8 +100,8 @@ def _additional_markers(marker: Path) -> list[Path]:
 
 def _acceptance_path(root: Path, marker: Path) -> Path:
     block = json.loads(marker.read_text())
-    acceptance = Path(block["acceptance"]).resolve(strict=True)
-    acceptance.relative_to(root.resolve())
+    acceptance = physical(Path(block["acceptance"])).resolve(strict=True)
+    logical(acceptance).relative_to(root.resolve())
     return acceptance
 
 
@@ -122,12 +124,14 @@ def _covered(root: Path, marker: Path, entries: dict) -> bool:
             record.get("status") == "failed_semantics"
             and record.get("binding_matches") is True
             and entry.get("acceptance", {}).get("sha256") == digest
-            and (root / entry["acceptance"]["path"]).resolve() == acceptance
+            and physical(root / entry["acceptance"]["path"]).resolve() == acceptance
             and entry.get("issues") == record.get("issues")
             and entry["partition"]["sha256"] == record.get("partition_sha256")
             and entry["sidecar"]["sha256"] == record.get("sidecar_sha256")
-            and (root / entry["partition"]["path"]).resolve() == Path(record["path"]).resolve()
-            and (root / entry["sidecar"]["path"]).resolve() == Path(record["sidecar"]).resolve()
+            and physical(root / entry["partition"]["path"]).resolve()
+            == physical(Path(record["path"])).resolve()
+            and physical(root / entry["sidecar"]["path"]).resolve()
+            == physical(Path(record["sidecar"])).resolve()
         ):
             return False
     return failures > 0
@@ -164,7 +168,8 @@ def quarantine_status(root: Path, marker: Path | None) -> dict[str, Any]:
 def reject_quarantined_dates(path: Path, dates: list[str]) -> None:
     """Reject affected publication dates using the owning artifact root registry."""
     lexical, resolved = path.absolute(), path.resolve()
-    roots = dict.fromkeys((lexical, *lexical.parents, resolved, *resolved.parents))
+    owner = logical(resolved)
+    roots = dict.fromkeys((lexical, *lexical.parents, resolved, *resolved.parents, *owner.parents))
     for root in roots:
         if not (root / REGISTRY).exists():
             continue

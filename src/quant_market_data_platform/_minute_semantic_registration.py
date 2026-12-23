@@ -18,6 +18,7 @@ from quant_market_data_platform.minute_semantic_quarantine import (
     load_registry,
     reference,
 )
+from quant_market_data_platform.minute_storage import physical
 from quant_market_data_platform.providers._a_share_mins_partition import _partition_binding_matches
 from quant_market_data_platform.providers._a_share_mins_validation import (
     _complete_symbols,
@@ -62,9 +63,11 @@ def _validate_source(
 
 def _source_partition(root: Path, record: dict, date: str) -> tuple[Path, Path, pd.DataFrame]:
     """Load a complete, hash-bound source without waiving any structural check."""
-    partition = Path(record["path"]).resolve(strict=True)
-    sidecar = Path(record["sidecar"]).resolve(strict=True)
-    relative = partition.relative_to(root / "staging/tushare_minute_backfill_reverse/runs")
+    partition = physical(Path(record["path"])).resolve(strict=True)
+    sidecar = physical(Path(record["sidecar"])).resolve(strict=True)
+    relative = partition.relative_to(
+        physical(root / "staging/tushare_minute_backfill_reverse/runs")
+    )
     if len(relative.parts) != 4 or relative.parts[1:] != (
         "data",
         f"trade_date={date}",

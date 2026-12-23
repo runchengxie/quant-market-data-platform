@@ -9,6 +9,9 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
+from quant_market_data_platform.minute_storage import asset_boundary, logical
+from quant_market_data_platform.minute_storage import physical as minute_path
+
 from .published_assets import PublishedAssetContract, PublishedAssetRef, PublishedAssetSnapshot
 
 
@@ -38,6 +41,13 @@ def _contained_path(root: Path, value: Any) -> Path:
     if not resolved.is_relative_to(root):
         raise MinuteQualityError("Quality path escapes artifacts root")
     return resolved
+
+
+def _asset_path(root: Path, key: str, value: Any) -> Path:
+    boundary = asset_boundary(root, key)
+    if boundary != root and isinstance(value, str) and value:
+        value = str(minute_path(root / value))
+    return _contained_path(boundary, value)
 
 
 def _date(value: Any) -> str:
@@ -233,7 +243,7 @@ class MinuteQualityGuard:
     def _entry(self, entry: Any, ref: PublishedAssetRef) -> dict[str, Any]:
         if not isinstance(entry, dict):
             raise MinuteQualityError("Quality asset entries must be objects")
-        if _contained_path(self.root, entry.get("resolved_path")) != ref.resolved_path:
+        if _asset_path(self.root, ref.key, entry.get("resolved_path")) != ref.resolved_path:
             raise MinuteQualityError(f"Quality asset identity mismatch: {ref.key}")
         if entry.get("manifest_sha256") != ref.manifest_sha256:
             raise MinuteQualityError(f"Quality manifest identity mismatch: {ref.key}")
@@ -306,7 +316,9 @@ class MinuteQualityGuard:
     def _validate_hashes(self) -> None:
         for path, expected in self.identities.items():
             try:
-                physical = path.resolve(strict=True) == path and path.is_relative_to(self.root)
+                physical = path.resolve(strict=True) == path and logical(path).is_relative_to(
+                    self.root
+                )
             except (OSError, RuntimeError) as exc:
                 raise MinuteQualityError("Quality evidence identity changed") from exc
             if not physical:

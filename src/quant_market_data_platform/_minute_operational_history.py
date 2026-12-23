@@ -16,6 +16,7 @@ from typing import Any, Protocol, TypeVar
 from uuid import uuid4
 
 from quant_market_data_platform.minute_candidate import _atomic_write_json
+from quant_market_data_platform.minute_storage import logical, physical
 
 SCHEMA_VERSION = "a_share.minute_operational_run.v1"
 _STATUSES = {
@@ -119,12 +120,12 @@ def _partition_failures(payload: dict[str, Any], root: Path) -> dict[str, Any]:
     output = payload.get("output", {})
     if not isinstance(output, dict) or not output.get("data_dir"):
         return {"partition_failures": []}
-    data = Path(output["data_dir"]).expanduser().resolve()
-    if not data.is_relative_to(root):
+    data = physical(Path(output["data_dir"]).expanduser()).resolve()
+    if not logical(data).is_relative_to(root):
         return {"snapshot_error": "data_dir_outside_artifacts_root"}
     failures = []
     for path in sorted(data.glob("trade_date=*/_minute_mirror.json")):
-        if not path.resolve().is_relative_to(root):
+        if not logical(path.resolve()).is_relative_to(root):
             return {"snapshot_error": "sidecar_outside_artifacts_root"}
         sidecar = json.loads(path.read_bytes())
         if not isinstance(sidecar, dict):

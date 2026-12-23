@@ -392,3 +392,19 @@ Candidate manifest reads are capped at 1 MiB; traversal is capped at `3 * max_fi
 ## Index-series semantics
 
 [Offline declarations and evidence identity](contracts/index-series-semantics.en-US.md) distinguish price, total-return and constituent-weight assets; phase one never grants SC021 or PIT admission.
+
+### Optional minute storage
+
+Set `DATA_PLATFORM_MINUTE_LAYOUT` to an absolute, operator-managed JSON file
+for readers and writers. Without it the original paths apply. For example:
+
+```json
+{"owner":"/data/control","disk":"/data/minute","routes":["staging/tushare_minute_operational_daily","staging/tushare_minute_backfill_reverse","staging/minute_gap_repair","assets/tushare/a_share/mins"]}
+```
+
+Keep metadata, locks and quarantine under the owner. Prepare
+`assets/derived/a_share` and all listed directories on the same physical
+filesystem under the disk root. Configure only minute paths. Validate the
+drive identity and free space before starting writers. Upgrade readers,
+backup and recovery tools before retiring old paths. Historical receipts
+keep their original names. Revalidate hashes against the physical files.

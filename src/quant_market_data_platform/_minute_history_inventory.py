@@ -10,6 +10,7 @@ from typing import Any
 import pyarrow.parquet as pq
 
 from quant_market_data_platform._minute_history_scope import read_history_start
+from quant_market_data_platform.minute_storage import physical
 
 
 def read_json(path: Path, warnings: list[str]) -> dict[str, Any]:
@@ -30,7 +31,7 @@ def _sha(path: Path) -> str:
 
 
 def _current_publication(root: Path, warnings: list[str]) -> dict[str, Any]:
-    alias = root / "assets/derived/a_share/minute_1m_tushare"
+    alias = physical(root / "assets/derived/a_share/minute_1m_tushare")
     contract = root / "metadata/current_assets/a_share_current.json"
     if contract.exists():
         from quant_market_data_platform.published_assets import PublishedAssetContract
@@ -123,7 +124,9 @@ def _accepted_bj(
             warnings.append("invalid BJ report partition")
             continue
         path = record.get("sidecar")
-        version = versions.get(str(Path(path).resolve())) if isinstance(path, str) else None
+        version = (
+            versions.get(str(physical(Path(path)).resolve())) if isinstance(path, str) else None
+        )
         if version and version[1] == record.get("sidecar_sha256"):
             accepted.add(version[0])
         else:
@@ -153,7 +156,11 @@ def _audited_dates(
                 warnings.append(f"{path}: invalid audit record")
                 continue
             sidecar = record.get("sidecar", record.get("sidecar_path"))
-            bound = versions.get(str(Path(sidecar).resolve())) if isinstance(sidecar, str) else None
+            bound = (
+                versions.get(str(physical(Path(sidecar)).resolve()))
+                if isinstance(sidecar, str)
+                else None
+            )
             if bound is None or bound[1] != record.get("sidecar_sha256"):
                 expired += 1
                 day = bound[0] if bound else str(record.get("trade_date", ""))
@@ -182,7 +189,7 @@ def _audited_dates(
 
 def inventory(root: Path, warnings: list[str], runtime_root: Path | None = None) -> dict[str, Any]:
     metadata = root / "metadata/minute_backfill/reverse_scheduler"
-    staging = root / "staging/tushare_minute_backfill_reverse"
+    staging = physical(root / "staging/tushare_minute_backfill_reverse")
     complete: set[str] = set()
     versions: dict[str, tuple[str, str]] = {}
     for sidecar in staging.glob("runs/*/data/trade_date=*/_minute_mirror.json"):

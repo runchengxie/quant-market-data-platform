@@ -10,6 +10,7 @@ from uuid import uuid4
 import pandas as pd
 
 from quant_market_data_platform.minute_candidate import _atomic_write_json, _read_json
+from quant_market_data_platform.minute_storage import physical
 from quant_market_data_platform.providers._a_share_mins_constants import _MinuteProgress
 from quant_market_data_platform.providers._a_share_mins_partition import (
     _persist_progress,
@@ -53,8 +54,8 @@ def _validate(frame: pd.DataFrame, date: str, symbols: list[str]) -> pd.DataFram
 def _patch_frame(
     options: Any, job: dict[str, Any], code: str, entry: dict[str, Any]
 ) -> pd.DataFrame:
-    path = Path(entry["patch_path"]).resolve()
-    path.relative_to((options.artifacts_root / "staging/minute_gap_repair").resolve())
+    path = physical(Path(entry["patch_path"])).resolve()
+    path.relative_to((physical(options.artifacts_root / "staging/minute_gap_repair")).resolve())
     if (
         entry["source_sha256"] != job["sha"]
         or entry["symbol"] != code
@@ -102,8 +103,7 @@ def _assemble(options: Any, job: dict[str, Any], state: dict[str, Any]) -> str |
     combined = _validate(pd.concat(frames, ignore_index=True), job["date"], symbols)
     run_id = f"repair-{uuid4().hex}"
     candidate = (
-        options.artifacts_root
-        / "staging/minute_gap_repair/candidates"
+        physical(options.artifacts_root / "staging/minute_gap_repair/candidates")
         / run_id
         / "data"
         / f"trade_date={job['date']}"
@@ -142,7 +142,9 @@ def _assemble(options: Any, job: dict[str, Any], state: dict[str, Any]) -> str |
         _atomic_write_json(sidecar, payload)
         _save_bad(options, candidate, exc)
         raise RepairAuditBlocked(type(exc).__name__) from None
-    destination = options.artifacts_root / "staging/tushare_minute_backfill_reverse/runs" / run_id
+    destination = (
+        physical(options.artifacts_root / "staging/tushare_minute_backfill_reverse/runs") / run_id
+    )
     destination.parent.mkdir(parents=True, exist_ok=True)
     final_candidate = destination / "data" / f"trade_date={job['date']}"
     validation["partition_path"] = str(final_candidate / "part-00000.parquet")
@@ -234,8 +236,7 @@ def fetch_patch(  # noqa: PLR0913
     state["jobs"][key] = entry
     _atomic_write_json(state_path, state)
     evidence = (
-        options.artifacts_root
-        / "staging/minute_gap_repair"
+        physical(options.artifacts_root / "staging/minute_gap_repair")
         / job["sha"]
         / job["date"]
         / code
