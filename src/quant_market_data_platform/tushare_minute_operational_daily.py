@@ -19,6 +19,7 @@ from quant_market_data_platform._minute_operational_history import (
 )
 from quant_market_data_platform._minute_operational_receipt import read_operational_receipt
 from quant_market_data_platform.minute_candidate import MinuteCandidateError
+from quant_market_data_platform.minute_storage import physical
 from quant_market_data_platform.providers._env import resolve_tushare_api_url
 from quant_market_data_platform.providers.tushare_a_share_options import TushareRequestPolicy
 from quant_market_data_platform.published_assets import PublishedAssetContract
@@ -68,10 +69,10 @@ def _paths(root: Path) -> _OperationalPaths:
         trade_calendar=root / "assets/tushare/a_share/trade_cal/a_share_trade_cal_latest.parquet",
         instruments=root
         / "assets/tushare/a_share/instruments/a_share_all_instruments_latest.parquet",
-        alias=root / "assets/derived/a_share/minute_1m_tushare",
-        legacy_alias=root / "assets/derived/a_share/minute_1m",
+        alias=physical(root / "assets/derived/a_share/minute_1m_tushare"),
+        legacy_alias=physical(root / "assets/derived/a_share/minute_1m"),
         metadata_root=root / "metadata/minute_operational",
-        backfill_root=root / "staging/tushare_minute_operational_daily",
+        backfill_root=physical(root / "staging/tushare_minute_operational_daily"),
         quota_db=root / "metadata/tushare/minute_quota/minute_quota.sqlite3",
     )
 
@@ -102,7 +103,9 @@ def _current_operational_dir(paths: _OperationalPaths) -> Path:
     if contract_path.exists():
         try:
             return (
-                PublishedAssetContract.load(contract_path, artifacts_root=paths.alias.parents[3])
+                PublishedAssetContract.load(
+                    contract_path, artifacts_root=paths.metadata_root.parents[1]
+                )
                 .asset("minute_1m_tushare")
                 .resolved_path
             )

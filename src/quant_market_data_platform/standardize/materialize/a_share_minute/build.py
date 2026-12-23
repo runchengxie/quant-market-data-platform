@@ -489,5 +489,7 @@ def build_fused_minute_dataset(options: MinuteFusionBuildOptions) -> dict[str, A
     """Build under the lock shared with partial materialization and cutover."""
     if options.dry_run:
         return _build_fused_minute_dataset(options)
-    with minute_dataset_lock(options.output_dir, operation="build-fused-a-share-minutes"):
+    with minute_dataset_lock(
+        _expanded_path(options.output_dir), operation="build-fused-a-share-minutes"
+    ):
         return _build_fused_minute_dataset(options)

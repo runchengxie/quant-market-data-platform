@@ -20,6 +20,7 @@ from quant_market_data_platform._reverse_backfill_missing import (
     missing_receipt_dates,
 )
 from quant_market_data_platform.minute_candidate import MinuteCandidateError, _read_json
+from quant_market_data_platform.minute_storage import logical, physical
 from quant_market_data_platform.providers._env import resolve_tushare_api_url
 from quant_market_data_platform.providers.tushare_a_share_options import TushareRequestPolicy
 from quant_market_data_platform.published_assets import PublishedAssetContract
@@ -82,17 +83,17 @@ def _paths(root: Path) -> dict[str, Path]:
         / "assets/tushare/a_share/trade_cal/a_share_trade_cal_latest.parquet",
         "instruments": root
         / "assets/tushare/a_share/instruments/a_share_all_instruments_latest.parquet",
-        "alias": root / "assets/derived/a_share/minute_1m_tushare",
+        "alias": physical(root / "assets/derived/a_share/minute_1m_tushare"),
         "quota_db": root / "metadata/tushare/minute_quota/minute_quota.sqlite3",
         "metadata": root / "metadata/minute_backfill/reverse_scheduler",
-        "staging": root / "staging/tushare_minute_backfill_reverse",
+        "staging": physical(root / "staging/tushare_minute_backfill_reverse"),
         "exceptions": root
         / "metadata/minute_backfill/reverse_pilot_20220714_provider_no_data_exceptions.v1.json",
     }
 
 
 def _current_min_date(alias: Path) -> str:
-    root = alias.parents[3]
+    root = logical(alias).parents[3]
     contract_path = root / "metadata/current_assets/a_share_current.json"
     if contract_path.exists():
         try:

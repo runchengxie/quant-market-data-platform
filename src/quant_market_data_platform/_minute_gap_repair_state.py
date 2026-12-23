@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from quant_market_data_platform.minute_candidate import _read_json
+from quant_market_data_platform.minute_storage import physical
 
 
 def load_state(path: Path) -> dict[str, Any]:
@@ -52,7 +53,7 @@ def existing_candidate(options: Any, queue: dict[str, Any], state: dict[str, Any
         date = entry["trade_date"]
         if date not in queue["dates"]:
             continue
-        source = Path(entry["source_sidecar"]).resolve()
+        source = physical(Path(entry["source_sidecar"])).resolve()
         if queue["dates"][date]["sidecars"] != [str(source)]:
             continue
         if _sha256_file(source) != sha:
@@ -66,9 +67,11 @@ def existing_candidate(options: Any, queue: dict[str, Any], state: dict[str, Any
             _require_native_provider_universe(_read_json(source), date)
         except _QueueRowInvalid:
             continue
-        candidate = Path(entry["candidate"]).resolve()
+        candidate = physical(Path(entry["candidate"])).resolve()
         relative = candidate.relative_to(
-            (options.artifacts_root / "staging/tushare_minute_backfill_reverse/runs").resolve()
+            (
+                physical(options.artifacts_root / "staging/tushare_minute_backfill_reverse/runs")
+            ).resolve()
         )
         if len(relative.parts) != 3 or not relative.parts[0].startswith("repair-"):
             raise ValueError("invalid_candidate_path")

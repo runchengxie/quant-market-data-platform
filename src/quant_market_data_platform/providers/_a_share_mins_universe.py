@@ -15,6 +15,7 @@ from typing import Any, cast
 
 import pandas as pd
 
+from quant_market_data_platform.minute_storage import physical
 from quant_market_data_platform.paths import resolve_artifacts_root
 from quant_market_data_platform.providers._a_share_mins_constants import (
     DAILY_PAGE_SIZE,
@@ -57,9 +58,9 @@ __all__ = [
 
 def _build_output_dir(custom: str | Path | None = None) -> Path:
     if custom:
-        return Path(custom)
+        return physical(Path(custom))
     root = resolve_artifacts_root()
-    return root / MINS_OUTPUT_SUBDIR
+    return physical(root / MINS_OUTPUT_SUBDIR)
 
 
 def _chunks(symbols: list[str], size: int) -> list[list[str]]:

@@ -13,6 +13,7 @@ from typing import Any
 import pandas as pd
 import pyarrow.parquet as pq
 
+from quant_market_data_platform.minute_storage import physical
 from quant_market_data_platform.standardize.fusion.a_share_minute import (
     CANONICAL_MINUTE_SCHEMA,
     MinuteAggregationEngine,
@@ -222,7 +223,7 @@ def _in_range(date: str, options: MinuteFusionBuildOptions) -> bool:
 
 
 def _expanded_path(value: str | Path) -> Path:
-    return Path(value).expanduser()
+    return physical(Path(value).expanduser())
 
 
 def _require_input_dir(value: str | Path, *, name: str) -> Path:

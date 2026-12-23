@@ -10,6 +10,7 @@ from typing import Any
 
 from quant_market_data_platform._reverse_backfill_missing import _missing_symbols, missing_queue
 from quant_market_data_platform.minute_candidate import _atomic_write_json, _read_json
+from quant_market_data_platform.minute_storage import physical
 from quant_market_data_platform.providers._a_share_mins_partition import (
     _sha256_file,
     _universe_hash,
@@ -61,7 +62,7 @@ def _require_native_provider_universe(source: dict[str, Any], date: str) -> None
 def _queue_jobs(
     root: Path, queue: dict[str, Any]
 ) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
-    staging = root / "staging/tushare_minute_backfill_reverse"
+    staging = physical(root / "staging/tushare_minute_backfill_reverse")
     current = missing_queue(staging, set(), selected_dates=set(queue["dates"]))["dates"]
     jobs, skipped = [], []
     for date, row in sorted(queue["dates"].items()):

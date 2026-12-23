@@ -12,6 +12,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Literal
 
+from quant_market_data_platform.minute_storage import physical
 from quant_market_data_platform.providers.tushare_a_share import (
     _load_tushare_env_files,
     resolve_tushare_api_url,
@@ -53,7 +54,7 @@ def build_minute_backfill_plan(options: MinuteBackfillPlanOptions) -> dict[str, 
     start_date, end_date = _validate_plan_options(options)
     trade_cal_path = _expanded(options.trade_cal_path)
     instruments_path = _expanded(options.instruments_path)
-    backfill_root = _expanded(options.backfill_root)
+    backfill_root = physical(_expanded(options.backfill_root))
     effective_start = (
         max(start_date, BSE_FIRST_TRADE_DATE) if options.scope == "bj-only" else start_date
     )
@@ -387,8 +388,8 @@ def _execution_context(
     scope = str(identity["scope"])
     return _MinuteBackfillExecution(
         receipt_path=receipt_path,
-        run_root=Path(str(plan["output"]["run_root"])),
-        data_dir=Path(str(plan["output"]["data_dir"])),
+        run_root=physical(Path(str(plan["output"]["run_root"]))),
+        data_dir=physical(Path(str(plan["output"]["data_dir"]))),
         token_env=token_env,
         resolved_api_url=resolved_api_url,
         provider_no_data_exceptions_path=options.provider_no_data_exceptions_path,
