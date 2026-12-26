@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+from quant_market_data_platform.minute_storage import logical, physical
+
 from .current_publication import sync_minute_catalog
 from .minute_candidate import MinuteCandidateError, _atomic_write_json, _read_json
 from .publication_lock import publication_lock
@@ -17,7 +19,7 @@ from .publication_lock import publication_lock
 def publication_root(alias: Path) -> Path:
     if alias.parent.resolve() != alias.parent:
         raise MinuteCandidateError("Operational alias parents must be physical")
-    for parent in alias.parents:
+    for parent in logical(alias).parents:
         if parent.name == "assets":
             return parent.parent.resolve()
     raise MinuteCandidateError("Operational alias must be inside an artifacts assets directory")
@@ -54,7 +56,7 @@ def commit_operational(
     staging = alias.with_name(f".{alias.name}.staging-{uuid4().hex}")
     try:
         if not same_version:
-            shutil.copytree(Path(receipt["output_dir"]), staging, symlinks=False)
+            shutil.copytree(physical(Path(receipt["output_dir"])), staging, symlinks=False)
             if alias_identity(staging) != payload["version_receipt_sha256"]:
                 raise MinuteCandidateError("Staged operational receipt changed during copy")
         with publication_lock(root):

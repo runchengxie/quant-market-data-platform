@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from quant_market_data_platform.minute_storage import asset_boundary, physical
 from quant_market_data_platform.tushare_minute_operational import OPERATIONAL_VERSION_SCHEMA
 
 SERVICES = (
@@ -44,14 +45,17 @@ DECLARED_FIELDS = (
 
 
 def _minute_contract(root: Path) -> tuple[Path, str | None]:
-    alias = root / "assets/derived/a_share/minute_1m_tushare"
+    alias = physical(root / "assets/derived/a_share/minute_1m_tushare")
     contract_path = root / "metadata/current_assets/a_share_current.json"
     contract_as_of = None
     if contract_path.exists():
         contract, _ = _read(contract_path)
         entry = contract["assets"]["minute_1m_tushare"]
-        alias = Path(entry["alias_path"])
-        if not alias.is_absolute() or alias.resolve() != Path(entry["resolved_path"]).resolve():
+        alias = physical(Path(entry["alias_path"]))
+        if (
+            not alias.is_absolute()
+            or alias.resolve() != physical(Path(entry["resolved_path"])).resolve()
+        ):
             raise ValueError("invalid contract path")
         if entry.get("availability") != "available":
             raise ValueError("asset unavailable in contract")
@@ -107,10 +111,10 @@ def _minute(root: Path, target: str, now: datetime) -> dict[str, Any]:
     try:
         alias, contract_as_of = _minute_contract(root)
         output = alias.resolve(strict=True)
-        output.relative_to(root)
+        output.relative_to(asset_boundary(root, "minute_1m_tushare"))
         path = output / "_operational_receipt.json"
         receipt, digest = _read(path)
-        version = Path(receipt["output_dir"]).resolve(strict=True)
+        version = physical(Path(receipt["output_dir"])).resolve(strict=True)
         if version != output:
             if (
                 output.name != "minute_1m_tushare"

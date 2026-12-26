@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from quant_market_data_platform.minute_storage import physical
+
 from .artifacts import resolve_artifacts_root as _resolve_platform_artifacts_root
 
 DATA_PLATFORM_ROOT_ENV = "DATA_PLATFORM_ROOT"
@@ -478,4 +480,9 @@ def candidate_asset_paths(
     market = normalize_market(market)
     provider = normalize_provider(provider, market=market)
     specs = ASSET_PATH_SPECS_BY_MARKET_PROVIDER[market][provider]
-    return {key: root.joinpath(*parts) for key, parts in specs.items()}
+    return {
+        key: physical(root.joinpath(*parts))
+        if key == "minute_1m_tushare"
+        else root.joinpath(*parts)
+        for key, parts in specs.items()
+    }

@@ -14,6 +14,7 @@ from typing import Any
 
 import yaml
 
+from quant_market_data_platform.minute_storage import asset_boundary, physical
 from quant_market_data_platform.paths import (
     current_contract_path,
     normalize_market,
@@ -256,7 +257,7 @@ class PublishedAssetRef:
         _ensure_contained(resolved, base.resolve(), field=f"resolved asset '{self.key}' data path")
         _ensure_contained(
             resolved,
-            self.artifacts_root,
+            asset_boundary(self.artifacts_root, self.key),
             field=f"resolved asset '{self.key}' data path",
         )
         return resolved
@@ -430,17 +431,24 @@ class PublishedAssetContract:
                 f"Asset '{normalized_key}' is recorded as unavailable in {self.path}."
             )
 
+        boundary = asset_boundary(self.artifacts_root, normalized_key)
+
+        def routed(value: object) -> object:
+            if boundary == self.artifacts_root or not isinstance(value, str) or not value:
+                return value
+            return physical(self.artifacts_root / value)
+
         alias_path, resolved_alias = _safe_path(
-            entry.get("alias_path"),
-            root=self.artifacts_root,
+            routed(entry.get("alias_path")),
+            root=boundary,
             field=f"assets.{normalized_key}.alias_path",
             must_exist=True,
         )
         declared_resolved = entry.get("resolved_path")
         if declared_resolved is not None:
             _, validated_declared = _safe_path(
-                declared_resolved,
-                root=self.artifacts_root,
+                routed(declared_resolved),
+                root=boundary,
                 field=f"assets.{normalized_key}.resolved_path",
                 must_exist=True,
             )
@@ -451,8 +459,8 @@ class PublishedAssetContract:
                 )
 
         _, manifest_path = _safe_path(
-            entry.get("manifest_path"),
-            root=self.artifacts_root,
+            routed(entry.get("manifest_path")),
+            root=boundary,
             field=f"assets.{normalized_key}.manifest_path",
             must_exist=True,
         )
