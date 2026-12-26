@@ -722,3 +722,17 @@ v2 零量正额记录使用 `anomaly_kind=zero_volume_nonzero_amount_rows`、`sc
 ## 指数序列语义
 
 [离线声明与证据身份核验](contracts/index-series-semantics.zh-CN.md)区分价格、总回报和成分权重。不认证PIT，第一阶段SC021资格始终为false。
+
+### 分钟数据独立存储
+
+读写程序通过 `DATA_PLATFORM_MINUTE_LAYOUT` 指定由运维人员管理的 JSON 文件绝对路径。
+未设置时沿用原路径。配置示例如下。
+
+```json
+{"owner":"/data/control","disk":"/data/minute","routes":["staging/tushare_minute_operational_daily","staging/tushare_minute_backfill_reverse","staging/minute_gap_repair","assets/tushare/a_share/mins"]}
+```
+
+元数据、锁和隔离记录留在 owner 下。在 disk 下预先建立 `assets/derived/a_share`
+和所列目录，确保它们位于同一文件系统。仅配置分钟数据路径。写入前检查磁盘身份和
+剩余空间。先升级读取、备份和恢复工具，再停用旧路径。保留历史凭证中的原路径，
+对实际文件重新校验哈希。

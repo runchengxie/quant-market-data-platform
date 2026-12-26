@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from quant_market_data_platform.minute_candidate import MinuteCandidateError, _read_json
+from quant_market_data_platform.minute_storage import physical
 from quant_market_data_platform.tushare_minute_operational import (
     OPERATIONAL_ALIAS_NAME,
     OPERATIONAL_VERSION_SCHEMA,
@@ -14,7 +15,7 @@ def read_operational_receipt(output_dir: Path) -> tuple[Path, dict[str, Any]]:
     """Require copied aliases to retain the referenced version's exact receipt."""
     receipt_path = output_dir / "_operational_receipt.json"
     receipt = _read_json(receipt_path)
-    version_dir = Path(receipt.get("output_dir", "")).expanduser().resolve()
+    version_dir = physical(Path(receipt.get("output_dir", "")).expanduser()).resolve()
     valid_location = version_dir == output_dir
     if not valid_location and output_dir.name == OPERATIONAL_ALIAS_NAME:
         embedded = version_dir / "_operational_receipt.json"

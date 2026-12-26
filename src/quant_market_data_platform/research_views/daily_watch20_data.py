@@ -12,6 +12,7 @@ from typing import Any, Literal, cast
 import numpy as np
 import pandas as pd
 
+from quant_market_data_platform.minute_storage import physical
 from quant_market_data_platform.research_views._daily_clean_contract import (
     require_daily_clean_st_availability,
 )
@@ -95,7 +96,7 @@ def _minute_asset(
     root: Path,
     minute_dataset: MinuteDataset,
 ) -> tuple[Path, Path | None, MinuteDataset, str]:
-    base = root / "assets" / "derived" / "a_share"
+    base = physical(root / "assets" / "derived" / "a_share")
     if minute_dataset == "legacy":
         alias = base / "minute_1m"
         if not alias.is_dir():
@@ -113,7 +114,7 @@ def _minute_asset(
     if not receipt.is_file():
         raise FileNotFoundError(f"TuShare operational minute receipt not found: {receipt}")
     payload = json.loads(receipt.read_text(encoding="utf-8"))
-    declared_output = Path(str(payload.get("output_dir") or "")).expanduser().resolve()
+    declared_output = physical(Path(str(payload.get("output_dir") or "")).expanduser()).resolve()
     valid = (
         isinstance(payload, dict)
         and payload.get("schema_version") == "a_share.minute_tushare_operational_version.v1"

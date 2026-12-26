@@ -20,6 +20,7 @@ from quant_market_data_platform.minute_candidate import (
     _now,
     _read_json,
 )
+from quant_market_data_platform.minute_storage import physical
 
 OPERATIONAL_VERSION_SCHEMA = "a_share.minute_tushare_operational_version.v1"
 OPERATIONAL_PROMOTION_SCHEMA = "a_share.minute_tushare_operational_promotion.v1"
@@ -53,7 +54,7 @@ def _base_records(receipt: dict[str, Any], receipt_path: Path) -> list[dict[str,
         or receipt.get("current_alias_mutated") is not False
     ):
         raise MinuteCandidateError(f"Invalid TuShare base receipt: {receipt_path}")
-    output_dir = Path(receipt["output_dir"]).expanduser().resolve()
+    output_dir = physical(Path(receipt["output_dir"]).expanduser()).resolve()
     records: list[dict[str, Any]] = []
     for raw in receipt.get("daily", []):
         trade_date = str(raw.get("trade_date", ""))
@@ -351,7 +352,7 @@ def promote_operational_alias(
     publication_root(alias)
     expected_identity = alias_identity(alias)
     receipt = _read_json(version_receipt_path)
-    output_dir = Path(receipt.get("output_dir", "")).expanduser().resolve()
+    output_dir = physical(Path(receipt.get("output_dir", "")).expanduser()).resolve()
     if (
         receipt.get("schema_version") != OPERATIONAL_VERSION_SCHEMA
         or receipt.get("status") != "published_operational_version"

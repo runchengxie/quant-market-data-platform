@@ -258,3 +258,24 @@ CLI 直连选项及环境恢复测试增加 83 行 Python（114,313 → 114,396�
 
 
 累计候选能力仅新增四个 Python 文件和 849 物理行，总量为 657 文件、152,807 行。复杂度、超长函数、参数数量、排除规则和其他质量预算保持不变。能力或等价回归测试合并、退役时须对应收紧本次准确额度，不留无关增长余量。
+
+## 分环境依赖审计
+
+在功能分支运行完整检查时，设置 `AUDIT_BASE_SHA=$(git rev-parse origin/main)`。
+CI 使用 PR 的基准提交或上次 main 提交。常规检查先审计除 Qlib 和 QuantZone 外的所有
+可选依赖，再单独审计分钟数据环境（TuShare 和分钟融合）。当某个可选环境锁定的依赖
+变化，或源码、脚本、测试路径含有该集成名称时，增加相应审计。未指定基准时只强制
+检查常规和分钟环境。修改不含集成名称的共享模块时，需要人工确认影响范围。
+
+发布前在目标提交运行对应命令。审计失败时暂停该环境的发布。混合安装使用 `all`，
+包括与 QuantZone 共用环境的分钟服务。分钟子集的检查结果只适用于与该导出一致的独立安装。
+
+```bash
+uv run --locked --extra dev bash scripts/dev/audit_dependencies.sh minute
+uv run --locked --extra dev bash scripts/dev/audit_dependencies.sh qlib
+uv run --locked --extra dev bash scripts/dev/audit_dependencies.sh quantzone
+uv run --locked --extra dev bash scripts/dev/audit_dependencies.sh all
+```
+
+可选环境工作流每周、手动触发、创建版本标签及相关 main 变更时分别运行两项审计。
+两项结果都需要查看。无关 PR 通过时，可选环境仍可能处于暂停发布状态。没有豁免任何漏洞编号。

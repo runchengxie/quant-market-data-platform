@@ -114,3 +114,28 @@ The [research admission capability](operations/research-data-admission.md) adds 
 
 
 The cumulative candidate increment adds exactly four Python files and 849 net physical lines (657 files and 152,807 lines total). It does not increase complexity, oversized-function, argument-count, exclusion or other quality budgets. Tighten this exact allowance when the capability or equivalent regressions are consolidated or retired.
+
+## Dependency audits by environment
+
+Run the shared quality gate with `AUDIT_BASE_SHA=$(git rev-parse origin/main)` on a feature branch.
+CI supplies the exact PR base or previous main revision. The gate audits all extras except Qlib
+and QuantZone together, then audits the minute environment (TuShare and minute fusion)
+independently. It also audits an optional environment if its locked requirements change or
+a source, script or test path names that integration. Without a base, only core and minute
+are mandatory. Shared modules with no integration name require explicit review.
+
+Before releasing an environment, run the corresponding command at its exact revision.
+A failed audit blocks that environment. Use `all` for a mixed installation, including
+any minute service sharing an environment with QuantZone. An audit of the minute subset
+only applies to an isolated installation matching that export.
+
+```bash
+uv run --locked --extra dev bash scripts/dev/audit_dependencies.sh minute
+uv run --locked --extra dev bash scripts/dev/audit_dependencies.sh qlib
+uv run --locked --extra dev bash scripts/dev/audit_dependencies.sh quantzone
+uv run --locked --extra dev bash scripts/dev/audit_dependencies.sh all
+```
+
+The optional workflow runs both scans independently on a weekly schedule, on demand,
+on version tags and on relevant main changes. Check both results. An unrelated PR can
+pass while one or both optional releases are blocked. No advisory IDs are exempted.
