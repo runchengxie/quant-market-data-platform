@@ -1,5 +1,7 @@
 # Current-Assets Compatibility Closeout
 
+September record. See the [contract review](current-assets-migration-status.en.md) for subsequent availability changes.
+
 [中文页面](current-assets-closeout-20260918.md)
 
 Updated: 2026-09-18

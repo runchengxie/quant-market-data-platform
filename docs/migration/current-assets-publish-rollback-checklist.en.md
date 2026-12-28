@@ -1,5 +1,7 @@
 # `current_assets` publication and rollback checklist
 
+September record. See the [contract review](current-assets-migration-status.en.md) for subsequent availability changes.
+
 [中文页面](current-assets-publish-rollback-checklist.md)
 
 ## Before publication

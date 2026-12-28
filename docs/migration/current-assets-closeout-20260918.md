@@ -1,5 +1,7 @@
 # current_assets 清理收尾记录
 
+九月历史记录。资产状态更新见[契约复核](current-assets-migration-status.md)。
+
 [English page](current-assets-closeout-20260918.en.md)
 
 更新时间：2026 年 9 月 18 日

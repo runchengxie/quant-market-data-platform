@@ -1,5 +1,7 @@
 # `current_assets` consumer audit
 
+September record. See the [contract review](current-assets-migration-status.en.md) for subsequent availability changes.
+
 [中文页面](current-assets-consumer-audit.md)
 
 Updated 2026-09-18.
