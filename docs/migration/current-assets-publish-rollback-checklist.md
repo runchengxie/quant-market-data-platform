@@ -1,5 +1,7 @@
 # current_assets 发布与回滚检查清单
 
+九月历史记录。资产状态更新见[契约复核](current-assets-migration-status.md)。
+
 [English page](current-assets-publish-rollback-checklist.en.md)
 
 ## 发布前

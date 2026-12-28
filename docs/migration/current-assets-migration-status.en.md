@@ -2,7 +2,13 @@
 
 [中文页面](current-assets-migration-status.md)
 
-Updated 2026-09-18.
+Original record dated 2026-09-18.
+
+## Contract review on 2026-12-28
+
+In `metadata/current_assets/a_share_current.json`, `hsgt_top10`, `margin`, `margin_detail` and `ths_member` are `available` with completed, nonempty manifests. The first three have `as_of` 20261218, which does not establish the last trading date. For `ths_member`, `as_of` is 20261002 and `stored_coverage.status` remains `unknown`. Check membership, missing dates and availability time for the target day. The September record alone warrants no republication.
+
+`tests/test_tushare_output_safety.py` covers partition resume and `tests/test_current_publication.py` covers stale versions and registry retries. Neither establishes vendor coverage. Check asset dates separately from service exits in the [operations overview](../operations/data-status.en.md). The sections below preserve September decisions.
 
 ## Completed
 
@@ -30,7 +36,7 @@ Updated 2026-09-18.
 
 The remaining work described here concerns cleanup of the current-assets compatibility layer inside the data platform. Migration of the old repository's capabilities is complete. Readable copies of the old repository and historical notes are under `quant-market-data-platform/docs/migration/legacy-materials/` or `quant-research/docs/migration/legacy-materials/`. The `latest`, rollback fixture, compatibility-link, and `ths_member` items here concern data-production contract governance. The audit has recorded decisions; do not remove or publish these items without no-send, rollback, and recovery validation.
 
-## Current decision
+## Decision at closeout
 
 No compatibility links were removed in this review. They still serve publication, recovery, minute materialization, or context-building flows, and removing them directly would increase production risk.
 

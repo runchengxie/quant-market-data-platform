@@ -2,7 +2,13 @@
 
 [English page](current-assets-migration-status.en.md)
 
-更新时间：2026 年 9 月 18 日
+原始记录日期为 2026 年 9 月 18 日。
+
+## 2026-12-28 契约复核
+
+`metadata/current_assets/a_share_current.json` 中，`hsgt_top10`、`margin`、`margin_detail` 和 `ths_member` 均为 `available`，对应清单已完成且行数非零。前三项的 `as_of` 为 20261218，不能将它当作最后一笔交易日。`ths_member` 的 `as_of` 为 20261002，`stored_coverage.status` 仍为 `unknown`。使用前须按目标日另核成分、缺失日期和可见时间。无需仅因九月记录重新发布。
+
+`tests/test_tushare_output_safety.py` 覆盖分区续传，`tests/test_current_publication.py` 覆盖过期版本拒绝与登记重试。测试不能确认供应商覆盖。资产日期与服务退出状态分别看[运行状态](../operations/data-status.md)。下文保留九月迁移记录。
 
 ## 已完成
 
@@ -30,7 +36,7 @@
 
 本页标记为仍需推进的内容描述当前数据平台内部的 current-assets 兼容层清理。旧仓库能力迁移已经完成。旧仓库和历史说明材料已经在 `quant-market-data-platform/docs/migration/legacy-materials/` 或 `quant-research/docs/migration/legacy-materials/` 建立可读副本。这里列出的 `latest`、rollback fixture、兼容链接和 `ths_member` 工作属于数据生产契约治理。当前已完成审计并记录明确决策，未经 no-send、回滚和恢复验证不得删除或发布。
 
-## 当前判断
+## 当时的判断
 
 本轮没有删除兼容链接。当前链接仍有发布、恢复、分钟数据物化或上下文构建用途，直接删除会增加生产风险。
 

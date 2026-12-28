@@ -221,7 +221,7 @@ TSV 记录以下容量口径：
 
 `fund_portfolio_features` 已切换到已有的更新实体版本。`moneyflow_ths` 已完成实体版本化并保留兼容入口。
 
-`hsgt_top10`、`margin` 和 `margin_detail` 当前清单返回零行，current contract 会将它们标记为暂不可用。`ths_member` 缺少 `manifest.yml`，会标记为待重新发布。
+早期零行和缺清单的问题已解除。四项资产的日期与覆盖限制见[契约复核](migration/current-assets-migration-status.md)。
 
 后续生成 current contract 时，目录型资产缺少 `manifest.yml` 会标记为待重新发布，清单中的 `totals.rows` 为零会标记为暂不可用，避免空结果或来源不明的目录进入正常数据链路。
 

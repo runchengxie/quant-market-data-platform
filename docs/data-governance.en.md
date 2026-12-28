@@ -127,7 +127,7 @@ The planner collects `alias_path` and `resolved_path` from all current contracts
 
 Since the earlier versioning review, `fund_portfolio_features` was switched to its newer physical version and `moneyflow_ths` was materialized while retaining a compatibility entry point.
 
-The current manifests for `hsgt_top10`, `margin`, and `margin_detail` report zero rows, so the current contract marks them temporarily unavailable. `ths_member` has no `manifest.yml` and is marked for republication. When generating a current contract, a directory asset without a manifest is marked for republication and an asset with `totals.rows: 0` is marked temporarily unavailable. This keeps empty or unverified directories out of the normal data path.
+The early empty results and missing manifest have been resolved. See the [contract review](migration/current-assets-migration-status.en.md) for dates and coverage limits. When generating a current contract, a directory asset without a manifest is marked for republication and an asset with `totals.rows: 0` is marked temporarily unavailable. This keeps empty or unverified directories out of the normal data path.
 
 When a provider returns an empty result, retain the historical directory and mark the current asset unavailable. If the manifest file count differs from the Parquet file count in the directory, mark it for a consistency republication. These checks catch provider fluctuations and mixed outputs caused by reusing an old output directory during refresh.
 
